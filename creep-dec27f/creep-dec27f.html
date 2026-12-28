@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>CREEP</title>
+<style>
+:root{--green:#8ed63f;--red:#c21818;--amber:#ffb15a;--text:#ffe6c1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{height:100%;margin:0;overflow:hidden;}
+body{margin:0;overflow:hidden;background:#020403;font-family:Arial,Helvetica,sans-serif;color:var(--text);user-select:none}
+button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#game{position:relative;width:100vw;height:100dvh;min-height:100dvh;overflow:hidden;background:radial-gradient(circle at 22% 12%,rgba(255,170,70,.13),transparent 24%),linear-gradient(to bottom,#82d1cd 0%,#4e8e91 43%,#26575e 72%,#16110d 100%)}
+#topStats,#topStats2{cursor:pointer}
+#top{position:absolute;top:0;left:0;right:0;height:86px;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(to bottom,rgba(159,73,18,.86),rgba(74,28,8,.58));border-bottom:1px solid rgba(255,190,110,.25);box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.info{min-width:112px;font-size:12px;font-weight:1000;letter-spacing:1px;color:rgba(255,230,193,.88)}
+.info.right{text-align:right}.info b{display:block;font-size:22px;line-height:24px;color:#d5ff9c;font-family:"Courier New",monospace}
+#titleWrap{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:auto;cursor:pointer}
+#title{font-size:50px;line-height:40px;font-weight:1000;letter-spacing:8px;color:var(--green);text-shadow:0 3px 0 #3d6b1f,0 0 18px rgba(142,214,63,.38)}
+#studio{font-size:16px;letter-spacing:3px;margin-top:8px;font-weight:1000;color:var(--red);-webkit-text-stroke:1px #110402}
+#topMini{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;gap:8px;justify-content:center;align-items:center;font-size:9px;font-weight:1000;letter-spacing:.8px;color:rgba(255,230,193,.82);white-space:nowrap;pointer-events:auto;cursor:pointer}
+#topMini span{padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(255,180,90,.12)}
+#tank{position:absolute;left:14px;right:14px;top:94px;bottom:calc(90px + env(safe-area-inset-bottom));overflow:hidden;border-radius:22px;border:3px solid rgba(255,200,120,.20);background:linear-gradient(105deg,transparent 0 14%,rgba(255,255,255,.065) 17%,transparent 20%),linear-gradient(to bottom,#84d5cf 0%,#4f8f93 40%,#295d63 70%,#17110d 100%);box-shadow:inset 0 0 40px rgba(255,255,255,.04),inset 0 0 100px rgba(0,0,0,.16),0 0 24px rgba(0,0,0,.28)}
+#snailLayer,#foodLayer,#eggLayer{position:absolute;inset:0;pointer-events:none}
+#snailLayer{z-index:10}#foodLayer{z-index:14}#eggLayer{z-index:18}
+#substrate{position:absolute;left:0;right:0;bottom:0;height:105px;z-index:4;background:radial-gradient(circle at 18% 26%,#c9a06a 0 9px,transparent 10px),radial-gradient(circle at 58% 18%,#8a6a42 0 7px,transparent 8px),radial-gradient(circle at 84% 34%,#a97c46 0 8px,transparent 9px),radial-gradient(circle at 8% 62%,#6e5230 0 8px,transparent 9px),radial-gradient(circle at 44% 58%,#b08a52 0 6px,transparent 7px),radial-gradient(circle at 70% 70%,#7c5a30 0 7px,transparent 8px),radial-gradient(circle at 30% 84%,#8d8578 0 5px,transparent 6px),radial-gradient(circle at 92% 80%,#c9a06a 0 6px,transparent 7px),radial-gradient(circle at 24% 44%,#d9b47e 0 3px,transparent 4px),radial-gradient(circle at 52% 30%,#3a2812 0 3px,transparent 4px),radial-gradient(circle at 76% 52%,#e8c88f 0 2px,transparent 3px),radial-gradient(circle at 10% 76%,#5d4122 0 4px,transparent 5px),radial-gradient(circle at 96% 48%,#a97c46 0 3px,transparent 4px),radial-gradient(circle at 38% 12%,#7c5a30 0 4px,transparent 5px),linear-gradient(to bottom,#8a5f30 0%,#6b4423 38%,#3d2412 75%,#241608 100%);background-size:168px 96px,148px 88px,158px 92px,142px 84px,132px 80px,126px 78px,118px 74px,120px 76px,84px 54px,76px 50px,68px 46px,90px 58px,72px 48px,96px 60px,auto;box-shadow:inset 0 -22px 30px rgba(0,0,0,.42),inset 0 3px 0 rgba(255,220,150,.10)}
+#substrate:before{content:"";position:absolute;left:0;right:0;top:-9px;height:12px;background:radial-gradient(circle at 14px 13px,#8a6238 8px,transparent 9px),radial-gradient(circle at 40px 11px,#6e4a26 6px,transparent 7px),radial-gradient(circle at 62px 13px,#a37c46 9px,transparent 10px),radial-gradient(circle at 96px 12px,#7c5a30 7px,transparent 8px),radial-gradient(circle at 124px 13px,#8a6238 8px,transparent 9px),radial-gradient(circle at 152px 11px,#b08a52 6px,transparent 7px),radial-gradient(circle at 180px 13px,#6e4a26 8px,transparent 9px),radial-gradient(circle at 208px 12px,#a37c46 7px,transparent 8px);background-size:216px 12px;background-repeat:repeat-x}
+#substrate:after{content:"";position:absolute;left:0;right:0;top:-4px;height:5px;background:radial-gradient(circle at 26px 5px,rgba(0,0,0,.35) 4px,transparent 5px),radial-gradient(circle at 78px 5px,rgba(0,0,0,.3) 5px,transparent 6px),radial-gradient(circle at 150px 5px,rgba(0,0,0,.32) 4px,transparent 5px);background-size:168px 5px;background-repeat:repeat-x;pointer-events:none}
+#grime{position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity 1s ease;background:radial-gradient(circle at 16% 24%,rgba(70,110,40,.22),transparent 20%),radial-gradient(circle at 74% 19%,rgba(60,90,30,.18),transparent 25%),radial-gradient(circle at 84% 78%,rgba(80,120,42,.16),transparent 24%),repeating-linear-gradient(88deg,transparent 0 42px,rgba(35,80,27,.08) 45px 49px)}
+#glass{position:absolute;inset:0;z-index:30;pointer-events:none;background:linear-gradient(105deg,transparent 0 16%,rgba(255,255,255,.08) 19%,transparent 22%),linear-gradient(75deg,transparent 0 72%,rgba(255,255,255,.05) 75%,transparent 78%)}
+#bottom{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));height:56px;z-index:80;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{border:none;border-radius:18px;background:linear-gradient(to bottom,rgba(135,64,15,.35),rgba(25,11,4,.95));color:var(--amber);font-size:15px;font-weight:1000;letter-spacing:1px;cursor:pointer;border:1px solid rgba(255,180,90,.18);box-shadow:inset 0 0 10px rgba(255,255,255,.04),0 6px 14px rgba(0,0,0,.22)}
+#feed{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 22%),linear-gradient(to bottom,#f58c26,#b74e0d 60%,#632608 100%);color:#2b1104}
+#feed:disabled{color:rgba(255,225,177,.45);background:linear-gradient(to bottom,#5a3d2c,#2b1a12);cursor:default}
+#feed small{display:block;font-size:10px;letter-spacing:1px;opacity:.75}
+.snail{position:absolute;width:64px;height:44px;transform-origin:center;filter:none}
+.shell,.foot,.head,.feel1,.feel2{position:absolute}
+.foot{left:15px;bottom:5px;width:33px;height:8px;border-radius:999px;background:#c89a67}
+.head{right:7px;bottom:9px;width:8px;height:7px;border-radius:50%;background:#d7b07f}
+.feel1,.feel2{right:0;width:10px;height:2px;border-radius:99px;background:#f5d39d}
+.feel1{bottom:15px;transform:rotate(-16deg)}.feel2{bottom:11px;transform:rotate(9deg)}
+.shell{left:8px;bottom:9px;width:30px;height:24px;border-radius:58% 42% 54% 46%;background:radial-gradient(circle at 28% 23%,rgba(255,255,255,.55),transparent 23%),linear-gradient(145deg,#f0d278 0%,#ba812b 55%,#744216 100%);border:2px solid rgba(79,43,14,.54);transform:rotate(-13deg);z-index:2}
+.shell:after{content:"";position:absolute;left:8px;top:6px;width:9px;height:9px;border:2px solid rgba(90,54,18,.32);border-radius:50%}
+.food.flakes{position:absolute;width:18px;height:12px;border-radius:4px;background:#d9e77b;border:2px solid #6a7b24;transform:translate(-50%,-50%) rotate(12deg)}
+.eggSac{position:absolute;width:30px;height:23px;border-radius:50%;z-index:18;background:radial-gradient(circle at 20% 45%,rgba(255,255,255,.82) 0 3px,transparent 4px),radial-gradient(circle at 44% 35%,rgba(255,255,255,.72) 0 3px,transparent 4px),radial-gradient(circle at 62% 56%,rgba(255,255,255,.8) 0 3px,transparent 4px),rgba(239,255,235,.22);border:1px solid rgba(255,255,255,.35);transform:translate(-50%,-50%);animation:pulseEgg 2.4s ease-in-out infinite}
+@keyframes pulseEgg{50%{filter:brightness(1.18)}}
+#modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:100;padding:14px}
+#modal.show{display:flex}
+.panel{width:min(760px,94vw);max-height:min(620px,82vh);border-radius:20px;overflow:hidden;background:linear-gradient(to bottom,#101a14,#070b09);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column}
+.panelTop{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02)}
+.panelTitle{font-size:19px;font-weight:800;color:#ffe6c1;letter-spacing:2.5px}
+.close{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:rgba(255,230,193,.85);font-size:15px;font-weight:1000;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.content{padding:16px;overflow:auto}
+.statLine{border-bottom:1px solid rgba(255,255,255,.06);padding:12px 2px;font-size:14px;line-height:1.55}
+.toast{position:absolute;left:50%;top:106px;transform:translateX(-50%);padding:10px 14px;border-radius:999px;background:rgba(10,4,2,.86);border:1px solid rgba(255,180,90,.2);font-size:13px;font-weight:1000;z-index:90;opacity:0;transition:opacity .3s;text-align:center;max-width:90vw;pointer-events:none}
+@media(max-width:720px){#title{font-size:38px;line-height:32px;letter-spacing:5px}#studio{font-size:13px}.info{min-width:82px;font-size:10px}.info b{font-size:16px}.btn{font-size:13px}}
+
+#topStats,#topStats2{cursor:pointer}
+.buyBtn{margin-top:8px;background:linear-gradient(to bottom,#ffa040,#d96f0e);color:#2b1104;border:none;border-radius:999px;padding:10px 20px;font-size:13px;font-weight:1000;letter-spacing:1.5px;cursor:pointer;box-shadow:0 6px 16px rgba(245,140,38,.28),inset 0 1px 0 rgba(255,255,255,.35);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.buyBtn:disabled{opacity:.32;cursor:default;box-shadow:none}
+.sectionTitle{color:#b8ee78;font-size:12px;font-weight:800;letter-spacing:3px;margin:14px 0 8px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:8px}
+.effect{color:rgba(255,230,193,.85);font-size:13px;margin-top:4px}
+.flavor{color:rgba(255,177,90,.75);font-size:12px;margin-top:5px;font-style:italic}
+.maxed{color:#8ed63f;font-weight:1000}
+.food.flakes,.food.pellets,.food.wafer,.food.bloodworms,.food.souls{position:absolute;transform:translate(-50%,-50%);pointer-events:none;will-change:left,top,transform}
+.food.flakes{width:70px;height:54px;background:none;border:none}
+.food.flakes:before,.food.flakes:after{content:"";position:absolute;width:22px;height:15px;border-radius:5px 9px 4px 8px;background:linear-gradient(145deg,#efff91,#c6d552 60%,#69781e);border:2px solid #526315;box-shadow:inset 0 0 5px rgba(255,255,255,.35),0 3px 5px rgba(0,0,0,.3)}
+.food.flakes:before{left:13px;top:18px;transform:rotate(-18deg)}
+.food.flakes:after{left:36px;top:24px;transform:rotate(23deg) scale(.86)}
+.food.pellets{width:70px;height:54px}
+.food.pellets:before,.food.pellets:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#c99a5f,#6e3e17 62%,#2c1308);border:2px solid rgba(20,8,3,.7);box-shadow:inset -3px -4px 4px rgba(0,0,0,.2),0 3px 5px rgba(0,0,0,.28)}
+.food.pellets:before{left:20px;top:20px}
+.food.pellets:after{left:38px;top:18px;transform:scale(.9)}
+.food.wafer{
+width:58px;
+height:58px;
+border-radius:50%;
+background:#1c3210;
+border:4px solid #5c7d22;
+box-shadow:0 3px 5px rgba(0,0,0,.28);
+}
+.food.wafer:after{
+content:"";
+position:absolute;
+left:15px;
+top:15px;
+width:20px;
+height:20px;
+border-radius:50%;
+background:rgba(196,229,91,.16);
+}
+.food.bloodworms{width:86px;height:60px}
+.food.bloodworms:before,.food.bloodworms:after{content:"";position:absolute;width:58px;height:14px;border-radius:999px;background:linear-gradient(to right,#5d0303,#e22622,#761010);border:2px solid rgba(45,0,0,.8);box-shadow:inset 0 2px 4px rgba(255,255,255,.15),0 3px 5px rgba(0,0,0,.32)}
+.food.bloodworms:before{left:15px;top:22px;transform:rotate(18deg)}
+.food.bloodworms:after{left:23px;top:36px;transform:rotate(-28deg)}
+.food.souls{width:72px;height:84px;border-radius:48% 52% 54% 46%;background:radial-gradient(circle,rgba(213,255,255,.45),rgba(132,206,255,.16) 40%,transparent 72%);filter:drop-shadow(0 0 13px rgba(170,230,255,.75));animation:pulseSoul 2.4s ease-in-out infinite}
+.food.souls:before{content:"";position:absolute;left:20px;top:16px;width:34px;height:50px;border-radius:55% 45% 48% 52%;background:radial-gradient(circle at 38% 26%,#fff,#ccefff 24%,#79a4ff 54%,#301a78 100%);box-shadow:0 0 18px rgba(170,230,255,.8),inset 0 -8px 14px rgba(30,10,90,.45)}
+.food.souls:after{content:"";position:absolute;left:32px;top:59px;width:16px;height:23px;border-radius:0 0 60% 60%;background:linear-gradient(to bottom,#83d7ff,transparent);filter:blur(1px);transform:skewX(-18deg)}
+@keyframes pulseSoul{50%{transform:translate(-50%,-50%) scale(1.09);opacity:.85}}
+
+
+/* ===== LOCKED SPECIES SPRITES ===== */
+.snail{position:absolute;filter:none;transform-origin:center}
+.snail .foot,.snail .head,.snail .feel1,.snail .feel2,.snail .shell,.snail .eye,.snail .body,.snail .leg1,.snail .leg2{position:absolute}
+.snail .eye{pointer-events:none}
+
+/* Bladder */
+.snail.bladder{width:84px;height:52px}
+.snail.bladder .foot{left:17px;bottom:5px;width:43px;height:9px;border-radius:999px;background:linear-gradient(to right,#b2865e,#e2bd89,#b98a61)}
+.snail.bladder .head{right:8px;bottom:11px;width:12px;height:10px;border-radius:50%;background:#e1bd8a}
+.snail.bladder .eye{right:-3px;top:-1px;width:2px;height:2px;border-radius:50%;background:#170904}
+.snail.bladder .feel1,.snail.bladder .feel2{right:-5px;width:15px;height:2px;border-radius:99px;background:#f5d39d;transform-origin:left center}
+.snail.bladder .feel1{bottom:20px;transform:rotate(-19deg)}
+.snail.bladder .feel2{bottom:14px;transform:rotate(11deg)}
+.snail.bladder .shell{left:10px;bottom:13px;width:36px;height:30px;border-radius:60% 40% 56% 44%;background:radial-gradient(circle at 27% 24%,rgba(255,255,255,.55),transparent 22%),linear-gradient(145deg,#f4d476 0%,#b9792b 55%,#6b3714 100%);border:2px solid rgba(79,43,14,.55);transform:rotate(-15deg);z-index:2}
+.snail.bladder .shell:after{content:"";position:absolute;left:9px;top:7px;width:11px;height:11px;border:2px solid rgba(90,54,18,.34);border-radius:50%}
+
+/* Ramshorn */
+.snail.ramshorn{width:94px;height:62px}
+.snail.ramshorn .foot{left:27px;bottom:6px;width:47px;height:10px;border-radius:999px;background:linear-gradient(to right,#9c7b5d,#d0ac84,#9a7256)}
+.snail.ramshorn .head{right:6px;bottom:12px;width:12px;height:10px;border-radius:50%;background:#d0ac84}
+.snail.ramshorn .eye{right:-3px;top:-1px;width:2px;height:2px;border-radius:50%;background:#170904}
+.snail.ramshorn .feel1,.snail.ramshorn .feel2{right:-7px;width:16px;height:2px;border-radius:99px;background:#f2cf9b;transform-origin:left center}
+.snail.ramshorn .feel1{bottom:21px;transform:rotate(-18deg)}
+.snail.ramshorn .feel2{bottom:15px;transform:rotate(10deg)}
+.snail.ramshorn .shell{left:6px;bottom:8px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2d1207 0 6%,#c47625 7% 17%,#6f3212 18% 29%,#d99738 30% 43%,#7b3b14 44% 58%,#cf8a32 59% 72%,#3b1b0b 73% 100%);border:3px solid rgba(56,26,8,.76);box-shadow:inset 0 0 8px rgba(255,210,120,.2),inset -7px -7px 12px rgba(0,0,0,.22);z-index:2}
+.snail.ramshorn .shell:before{content:"";position:absolute;left:16px;top:16px;width:17px;height:17px;border-radius:50%;border:4px solid rgba(255,217,119,.2)}
+.snail.ramshorn .shell:after{content:"";position:absolute;left:9px;top:9px;width:31px;height:31px;border-radius:50%;border:3px solid rgba(45,19,7,.2)}
+
+/* MTS */
+.snail.mts{width:170px;height:66px}
+.snail.mts .shell{left:4px;bottom:8px;width:136px;height:44px;clip-path:polygon(0 50%,100% 0,100% 100%);background:repeating-linear-gradient(90deg,#4a210c 0 10px,#9d5720 11px 21px,#d58f3a 22px 28px,#6f300f 29px 39px);z-index:3;box-shadow:inset 0 4px 5px rgba(255,225,150,.12),inset 0 -6px 8px rgba(0,0,0,.28)}
+.snail.mts .shell:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,235,170,.22),transparent 42%,rgba(0,0,0,.22));clip-path:inherit}
+.snail.mts .shell:after{content:"";position:absolute;right:0;top:0;width:18px;height:44px;background:rgba(45,18,6,.32)}
+.snail.mts .body{left:132px;bottom:13px;width:35px;height:23px;border-radius:5px 7px 7px 5px;background:linear-gradient(to bottom,#6d5a49,#3f332b);z-index:2}
+.snail.mts .body:after{content:"";position:absolute;left:5px;right:5px;top:9px;height:4px;border-radius:99px;background:rgba(255,230,185,.10)}
+.snail.mts .head{left:159px;bottom:15px;width:21px;height:19px;border-radius:6px 8px 8px 4px;background:linear-gradient(to bottom,#6e5c4b,#3b3028);z-index:4}
+.snail.mts .eye{right:4px;top:6px;width:3px;height:5px;border-radius:2px;background:#090504}
+.snail.mts .feel1,.snail.mts .feel2{left:165px;width:17px;height:3px;border-radius:99px;background:#7e6a55;transform-origin:left center;z-index:5}
+.snail.mts .feel1{bottom:37px;transform:rotate(-48deg)}
+.snail.mts .feel2{bottom:35px;transform:rotate(-30deg)}
+.snail.mts .leg1,.snail.mts .leg2{width:5px;height:12px;border-radius:3px;background:#3a2f27;z-index:1}
+.snail.mts .leg1{left:138px;bottom:5px;transform:rotate(10deg)}
+.snail.mts .leg2{left:162px;bottom:5px;transform:rotate(-4deg)}
+
+/* Mystery */
+.snail.mystery{width:118px;height:76px}
+.snail.mystery .foot{left:25px;bottom:7px;width:76px;height:18px;border-radius:999px 999px 70% 70%;background:radial-gradient(circle at 77% 25%,rgba(255,230,170,.24),transparent 24%),linear-gradient(to right,#8b6244,#e5bd86 40%,#c28d5e 72%,#7a4930);box-shadow:inset 0 -5px 5px rgba(67,34,17,.26);z-index:1}
+.snail.mystery .foot:after{content:"";position:absolute;left:9px;right:7px;bottom:2px;height:3px;border-radius:999px;background:rgba(50,25,14,.24)}
+.snail.mystery .head{right:3px;bottom:20px;width:22px;height:15px;border-radius:62% 38% 52% 48%;background:radial-gradient(circle at 38% 25%,rgba(255,238,190,.34),transparent 25%),linear-gradient(145deg,#e8c08a,#a56f45);z-index:3}
+.snail.mystery .eye{right:3px;top:2px;width:3px;height:3px;border-radius:50%;background:#170904}
+.snail.mystery .feel1,.snail.mystery .feel2{right:-20px;width:31px;height:3px;border-radius:99px;background:linear-gradient(to right,#e6bd87,#f8e0b8);transform-origin:left center;z-index:4}
+.snail.mystery .feel1{bottom:32px;transform:rotate(-18deg)}
+.snail.mystery .feel2{bottom:24px;transform:rotate(13deg)}
+.snail.mystery .feel1:before,.snail.mystery .feel2:before{content:"";position:absolute;left:-2px;top:-1px;width:6px;height:5px;border-radius:50%;background:#d9aa73}
+.snail.mystery .shell{left:4px;bottom:12px;width:76px;height:64px;border-radius:58% 42% 52% 48%;background:radial-gradient(circle at 31% 23%,rgba(255,255,255,.68),transparent 17%),conic-gradient(from 130deg at 45% 48%,#5b2c0c 0deg,#b86d1f 42deg,#f1c75e 78deg,#8b4514 120deg,#df9f35 168deg,#6f3510 221deg,#ffd978 282deg,#7b3d13 332deg,#5b2c0c 360deg);border:4px solid rgba(75,39,11,.72);transform:rotate(-9deg);z-index:2;box-shadow:inset -10px -10px 16px rgba(46,22,7,.3),inset 5px 5px 8px rgba(255,230,140,.14)}
+.snail.mystery .shell:before{content:"";position:absolute;left:23px;top:19px;width:27px;height:25px;border-radius:50%;border:5px solid rgba(76,35,10,.28);box-shadow:0 0 0 5px rgba(255,213,111,.11)}
+.snail.mystery .shell:after{content:"";position:absolute;left:31px;top:27px;width:10px;height:9px;border-radius:50%;background:rgba(68,30,8,.34)}
+
+/* Mobile layout pass */
+#top{height:72px;padding:8px 12px}
+#tank{top:80px;bottom:calc(78px + env(safe-area-inset-bottom));left:8px;right:8px;border-radius:18px}
+#bottom{left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));height:54px;gap:8px}
+.btn{font-size:12px;border-radius:14px}
+#title{font-size:34px;line-height:28px;letter-spacing:5px}
+#studio{font-size:12px;margin-top:6px}
+#topMini{bottom:4px;font-size:8px;gap:5px}
+#topMini span{padding:1px 4px}
+.info{min-width:74px;font-size:9px}
+.info b{font-size:15px;line-height:18px}
+.panel{max-height:86vh}
+.content{padding:12px}
+.statLine{font-size:13px}
+
+
+/* v11 performance polish */
+.snail{will-change:transform;left:0!important;top:0!important;}
+#waterGross,#grossFloat,#grime{transition:opacity .25s linear;}
+@media(max-width:720px){.snail.mystery .shell,.snail.ramshorn .shell,.snail.mts .shell{box-shadow:none!important}.snail.mystery{width:106px;height:68px}.snail.mts{width:150px;height:58px}}
+
+/* green gross water overlay controlled by JS */
+#waterGross{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle at 25% 28%,rgba(100,150,34,.24),transparent 24%),radial-gradient(circle at 72% 58%,rgba(60,105,25,.22),transparent 28%),linear-gradient(to bottom,rgba(102,150,33,.1),rgba(26,70,18,.28));transition:opacity .7s ease}
+#grossFloat{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(circle at 18% 22%,rgba(180,210,84,.28) 0 2px,transparent 3px),radial-gradient(circle at 56% 34%,rgba(160,200,76,.20) 0 2px,transparent 3px),radial-gradient(circle at 82% 66%,rgba(130,180,63,.18) 0 3px,transparent 4px),radial-gradient(circle at 34% 76%,rgba(190,220,90,.16) 0 2px,transparent 3px);background-size:80px 60px,110px 90px,130px 100px,95px 75px;transition:opacity .7s ease}
+
+@media(max-height:760px){
+ #top{height:64px;padding:6px 10px}
+ #tank{top:70px;bottom:calc(72px + env(safe-area-inset-bottom));}
+ #bottom{height:50px;bottom:calc(8px + env(safe-area-inset-bottom));}
+ #title{font-size:30px;line-height:25px;letter-spacing:4px}
+ #studio{font-size:10px;margin-top:5px}
+ #topMini{font-size:7px;bottom:3px;gap:3px}
+ .info{font-size:8px;min-width:68px}
+ .info b{font-size:14px;line-height:16px}
+ .btn{font-size:11px;border-radius:13px}
+ #substrate{height:94px}
+}
+@media(max-height:680px){
+ #top{height:58px}
+ #tank{top:62px;bottom:calc(64px + env(safe-area-inset-bottom));}
+ #bottom{height:46px}
+ #title{font-size:26px;line-height:22px}
+ #studio{font-size:9px;margin-top:4px}
+ #topMini{display:none}
+}
+
+
+/* Smaller food sprites so the tank doesn't look like a buffet exploded */
+.food.flakes{width:50px;height:39px}
+.food.flakes:before,.food.flakes:after{width:15px;height:10px;border-width:1.5px}
+.food.flakes:before{left:9px;top:13px}
+.food.flakes:after{left:26px;top:17px}
+.food.pellets{width:50px;height:39px}
+.food.pellets:before,.food.pellets:after{width:11px;height:11px;border-width:1.5px}
+.food.pellets:before{left:14px;top:14px}
+.food.pellets:after{left:27px;top:13px}
+.food.wafer{width:40px;height:40px;border-width:3px}
+.food.wafer:after{left:10px;top:10px;width:14px;height:14px}
+.food.bloodworms{width:60px;height:42px}
+.food.bloodworms:before,.food.bloodworms:after{width:41px;height:10px;border-width:1.5px}
+.food.bloodworms:before{left:10px;top:15px}
+.food.bloodworms:after{left:16px;top:25px}
+.food.souls{width:50px;height:59px}
+.food.souls:before{left:14px;top:11px;width:24px;height:35px}
+.food.souls:after{left:22px;top:41px;width:11px;height:16px}
+
+#achPopup{position:absolute;left:50%;top:88px;transform:translateX(-50%) translateY(-8px);z-index:95;min-width:260px;max-width:86vw;padding:10px 14px;border-radius:16px;background:rgba(8,14,10,.88);border:1px solid rgba(142,214,63,.28);box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;text-align:left}
+#achPopup.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.achHead{font-size:10px;letter-spacing:2px;font-weight:1000;color:#8ed63f;margin-bottom:3px}
+.achName{font-size:15px;font-weight:1000;color:#ffe6c1;letter-spacing:.5px}
+.achFlavor{font-size:12px;color:rgba(255,177,90,.88);font-style:italic;margin-top:3px}
+.achRow{padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.achRow.locked{opacity:.48}
+.achReq{font-size:12px;color:rgba(255,230,193,.75);margin-top:2px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.statCard{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;background:rgba(255,255,255,.03)}
+.statCard b{display:block;color:#d5ff9c;font-size:12px;letter-spacing:1px}
+.statCard span{font-size:16px;font-weight:1000}
+
+
+/* v15: keep mini stat elements in DOM for safety, but hide the ugly strip */
+#topMini{display:none!important}
+
+/* Water quality strip + tooltip (one consistent display) */
+#waterStrip{position:absolute;left:50%;transform:translateX(-50%);top:106px;z-index:40;padding:5px 12px;border-radius:12px;background:rgba(4,8,5,.70);border:1px solid rgba(142,214,63,.35);font-size:10px;font-weight:900;letter-spacing:.5px;color:#d5ff9c;cursor:pointer;white-space:nowrap}
+#waterTip{position:absolute;left:50%;transform:translateX(-50%);top:132px;z-index:95;width:min(340px,86vw);padding:12px 14px;border-radius:16px;background:rgba(8,14,10,.94);border:1px solid rgba(142,214,63,.35);box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:12px;line-height:1.5;color:#ffe6c1;display:none;text-align:left}
+#waterTip.show{display:block}
+#waterTip b{color:#d5ff9c}
+/* Coach prompts (first-minute onboarding) */
+#coach{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;width:min(360px,92vw);display:none;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(8,14,10,.92);border:1px solid rgba(142,214,63,.4);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.4;color:#ffe6c1}
+#coach.show{display:flex}
+#coachText{flex:1}
+#coachX{background:transparent;border:none;color:rgba(255,230,193,.7);font-size:14px;font-weight:1000;cursor:pointer;padding:2px 4px}
+/* Title screen */
+#titleScreen{position:absolute;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 8%,rgba(142,214,63,.20),transparent 42%),radial-gradient(circle at 50% 108%,rgba(60,120,40,.22),transparent 52%),linear-gradient(to bottom,#0e2e28,#020403 72%);text-align:center;overflow:auto}
+#titleScreen.hide{display:none}
+.titleCard{width:min(420px,94vw);background:linear-gradient(to bottom,rgba(18,38,30,.94),rgba(6,12,10,.97));border:1px solid rgba(142,214,63,.24);border-radius:26px;padding:30px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.titleBig{font-size:64px;line-height:56px;font-weight:1000;letter-spacing:8px;background:linear-gradient(to bottom,#d9f9a9,#8ed63f 58%,#5da52c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(18,52,10,.9)) drop-shadow(0 0 20px rgba(142,214,63,.35))}
+.titleSub{display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;background:rgba(255,177,90,.12);border:1px solid rgba(255,177,90,.28);font-size:11px;letter-spacing:3px;font-weight:1000;color:#ffb15a;-webkit-text-stroke:0}
+.titleTag{font-size:14px;line-height:1.55;color:#ffe6c1;margin:18px 0 16px}
+.titleLessons{text-align:left;font-size:13px;line-height:1.5;color:rgba(255,230,193,.92);border-top:1px solid rgba(255,255,255,.07);padding-top:14px}
+.titleLessons div{padding:10px 12px 10px 14px;margin-bottom:8px;border-left:3px solid rgba(142,214,63,.5);border-radius:0 12px 12px 0;background:rgba(255,255,255,.03)}
+.titleLessons b{color:#d5ff9c;letter-spacing:1px}
+#startBtn{margin-top:16px;width:100%;border:none;border-radius:999px;padding:16px;background:linear-gradient(to bottom,#ffa040,#e07a14 55%,#a34d08 100%);color:#2b1104;font-size:16px;font-weight:1000;letter-spacing:2px;cursor:pointer;box-shadow:0 10px 24px rgba(245,140,38,.32),inset 0 1px 0 rgba(255,255,255,.4)}
+#startBtn:active{transform:translateY(1px);box-shadow:0 6px 16px rgba(245,140,38,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.titleFine{margin-top:12px;font-size:11px;color:rgba(255,230,193,.55)}
+/* Mute button + audio panel (upper-right corner) */
+#muteBtn{position:absolute;top:86px;right:14px;z-index:46;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,180,90,.35);background:rgba(8,14,10,.82);color:#ffe6c1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#audioPanel{position:absolute;top:128px;right:14px;z-index:96;width:158px;padding:10px 12px;border-radius:14px;background:rgba(8,14,10,.94);border:1px solid rgba(255,180,90,.3);box-shadow:0 8px 24px rgba(0,0,0,.4);display:none}
+#audioPanel.show{display:block}
+.audioRow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;font-weight:1000;color:#ffe6c1}
+.audioToggle{background:#401608;color:#ffb15a;border:1px solid #8a3a13;border-radius:10px;padding:5px 10px;font-weight:1000;cursor:pointer;min-width:52px}
+
+
+.metaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.metaCard{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03)}
+.metaCard b{color:#b8ee78}.tiny{font-size:11px;opacity:.78;line-height:1.35}
+.choiceRow{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.choiceRow .buyBtn{flex:1;min-width:92px}
+.buyBtn.selected{background:linear-gradient(to bottom,#7cc24a,#4d8a2a);color:#0e1f06;border:none;box-shadow:0 0 0 2px rgba(142,214,63,.35),0 6px 16px rgba(142,214,63,.2)}
+.progressTrack{height:9px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden;margin:7px 0}
+.progressFill{height:100%;background:linear-gradient(90deg,#7aaa35,#d7a62d);transition:width .25s}
+.dangerFill{background:linear-gradient(90deg,#b4cf38,#8c4a22)}
+#goalStrip{position:absolute;left:50%;transform:translateX(-50%);top:78px;z-index:40;padding:5px 10px;border-radius:12px;background:rgba(4,8,5,.70);border:1px solid rgba(142,214,63,.18);font-size:10px;font-weight:900;letter-spacing:.5px;color:#d9efb8;pointer-events:none;white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== v17 overhaul: top UI layout A, PNG snails, PNG food ===== */
+#top{flex-direction:column;justify-content:center;gap:4px;height:132px;padding:8px 12px 6px}
+#titleWrap{position:static;transform:none}
+#title{font-size:34px;line-height:30px;letter-spacing:6px}
+#studio{font-size:11px;letter-spacing:3px;margin-top:3px;color:#ffb15a;-webkit-text-stroke:0}
+#topPills{display:flex;gap:8px;justify-content:center}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.30);border:1px solid rgba(255,180,90,.25);cursor:pointer}
+.pill .pillLabel{font-size:10px;font-weight:1000;letter-spacing:1px;color:rgba(255,230,193,.85)}
+.pill b{font-size:17px;line-height:18px;color:#d5ff9c;font-family:"Courier New",monospace}
+.pill svg{flex:none}
+#topMini{position:static;transform:none;display:flex!important;gap:6px;justify-content:center;align-items:center;font-size:9px;font-weight:1000;letter-spacing:.8px;color:rgba(255,230,193,.82);white-space:nowrap;cursor:pointer}
+#topMini span{padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(255,180,90,.12)}
+#tank{top:140px}
+#goalStrip{top:146px;max-width:86%}
+#waterStrip{top:172px}
+#waterTip{top:198px}
+.toast{top:208px}
+#achPopup{top:152px}
+#muteBtn{top:140px}
+#audioPanel{top:182px}
+.snail img{width:100%;height:100%;display:block;object-fit:contain}
+.snail.bladder{width:88px;height:56px}
+.snail.ramshorn{width:96px;height:62px}
+.snail.mysteryGold{width:118px;height:76px}
+.snail.mysteryBlue{width:118px;height:76px}
+.snail.neriteZebra{width:100px;height:64px}
+.snail.neriteHorned{width:100px;height:64px}
+.snail.assassin{width:120px;height:62px}
+.snail.rabbit{width:130px;height:62px}
+.snail.pagoda{width:104px;height:64px}
+.snail.spixi{width:104px;height:66px}
+.food:before,.food:after{content:none!important;display:none!important}
+.food.flakes,.food.pellets,.food.wafer,.food.bloodworms,.food.souls,.food.zucchini,.food.spinach,.food.cucumber,.food.shrimp-pellets,.food.mulberry,.food.gummy-snails,.food.star-shards{background:none!important;border:none!important;box-shadow:none!important;filter:none!important;animation:none!important}
+.food img{width:100%;height:100%;display:block;object-fit:contain}
+.food.flakes{width:50px;height:39px}
+.food.pellets{width:50px;height:39px}
+.food.wafer{width:42px;height:42px}
+.food.bloodworms{width:60px;height:42px}
+.food.souls{width:50px;height:59px}
+.food.zucchini{width:56px;height:56px}
+.food.spinach{width:56px;height:56px}
+.food.cucumber{width:56px;height:56px}
+.food.shrimp-pellets{width:54px;height:40px}
+.food.mulberry{width:56px;height:44px}
+.food.gummy-snails{width:64px;height:38px}
+.food.star-shards{width:52px;height:50px}
+@media(max-width:720px){#title{font-size:32px;line-height:28px;letter-spacing:5px}#studio{font-size:11px}}
+@media(max-height:760px){
+ #top{height:118px}
+ #tank{top:126px}
+ #title{font-size:30px;line-height:26px}
+ #studio{font-size:10px}
+ .pill b{font-size:15px}
+}
+@media(max-height:680px){
+ #top{height:110px}
+ #tank{top:118px}
+ #title{font-size:28px;line-height:24px}
+ #studio{font-size:10px}
+}
+/* ===== v17.1 polish: header neon slime (D, Eli's pick), substrate depth, sleeker menus ===== */
+#top{background:#06130a;border-bottom:1px solid rgba(140,255,90,.55);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 22px rgba(120,255,80,.18)}
+#title{background:none;-webkit-background-clip:initial;background-clip:initial;color:#a5ff5e;text-shadow:0 0 12px rgba(140,255,90,.8),0 0 30px rgba(140,255,90,.4);filter:none}
+#studio{color:#d6ffb0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.pill{background:rgba(140,255,90,.12);border:1px solid rgba(140,255,90,.6);box-shadow:0 0 10px rgba(140,255,90,.25),inset 0 1px 0 rgba(255,255,255,.07),0 4px 10px rgba(0,0,0,.25)}
+.pill .pillLabel{color:#c8ff8a}
+.pill b{color:#e4ffb8}
+#topMini{color:#b8f59a}
+#topMini span{background:rgba(140,255,90,.08);border-color:rgba(140,255,90,.25)}
+/* ===== v17.2: substrate D aquasoil image (Eli's pick) replaces CSS gravel ===== */
+#substrate{background:url("creep-sprites/substrate-aquasoil.png") center bottom/100% 100% no-repeat;box-shadow:inset 0 -22px 30px rgba(0,0,0,.42)}
+#substrate:before,#substrate:after{content:none!important;display:none!important}
+
+
+/* ===== dec27 Claire: dirty murky forest pond ===== */
+#game{background:radial-gradient(circle at 50% -10%,rgba(170,220,90,.20),transparent 42%),radial-gradient(circle at 15% 35%,rgba(90,130,40,.25),transparent 30%),radial-gradient(circle at 85% 60%,rgba(60,90,30,.28),transparent 34%),linear-gradient(to bottom,#12240f 0%,#1c3312 34%,#243d16 58%,#101a08 100%)}
+#game:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.55;background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(5,12,4,.55) 35px 43px,transparent 44px 82px),linear-gradient(to bottom,rgba(4,10,3,.75),transparent 26%,transparent 78%,rgba(3,8,2,.8))}
+#top,#tank,#bottom{z-index:5}#top{z-index:70}#bottom{z-index:80}
+#tank{background:radial-gradient(circle at 22% 18%,rgba(190,220,100,.20),transparent 28%),radial-gradient(circle at 78% 42%,rgba(110,150,55,.22),transparent 32%),radial-gradient(circle at 45% 82%,rgba(70,90,35,.30),transparent 38%),linear-gradient(to bottom,#5d7a35 0%,#425c26 34%,#2c421c 66%,#171f0e 100%);border-color:rgba(165,255,94,.38)}
+#titleScreen{align-items:flex-start;padding:max(26px,env(safe-area-inset-top)) 14px 26px;background:radial-gradient(circle at 50% 0%,rgba(180,230,100,.22),transparent 42%),radial-gradient(circle at 12% 70%,rgba(100,140,45,.25),transparent 34%),linear-gradient(to bottom,#16290f,#0b1707 55%,#050a03);overflow-y:auto}
+.titleCard{position:relative;margin:auto;width:min(420px,96vw);padding:34px 20px 22px;background:linear-gradient(to bottom,rgba(38,58,24,.96),rgba(16,28,11,.97) 60%,rgba(9,16,6,.98));border:1px solid rgba(165,255,94,.42);box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 34px rgba(120,180,60,.14)}
+.titleBig{position:relative;font-size:clamp(46px,15vw,64px);line-height:1.18;padding-top:6px;letter-spacing:7px;background:linear-gradient(to bottom,#e8ffb8 0%,#a5ff5e 34%,#6fbf35 62%,#3f7a1e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(20,45,8,.95)) drop-shadow(0 0 16px rgba(140,255,90,.35))}
+.titleDrips{height:26px;margin:-8px 8px 2px;position:relative;pointer-events:none}
+.titleDrips i{position:absolute;top:0;width:9px;border-radius:0 0 99px 99px;background:linear-gradient(to bottom,rgba(165,255,94,.95),rgba(105,190,55,.75));box-shadow:0 0 8px rgba(140,255,90,.45);animation:slimeStretch 3.2s ease-in-out infinite alternate}
+.titleDrips i:after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;transform:translateX(-50%);border-radius:50%;background:rgba(140,230,80,.9)}
+@keyframes slimeStretch{from{height:10px}to{height:24px}}
+.titleSub{background:rgba(140,255,90,.12);border-color:rgba(140,255,90,.55);color:#d6ffb0}
+.titleLessons div{border-left-color:rgba(165,255,94,.65);background:rgba(140,255,90,.06)}
+#startBtn{background:linear-gradient(to bottom,#b9f57e,#6fbf35 58%,#3f7a1e);color:#102006;box-shadow:0 10px 24px rgba(110,200,60,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn{background:rgba(140,255,90,.12);border:1px solid rgba(140,255,90,.6);color:#c8ff8a;box-shadow:0 0 10px rgba(140,255,90,.25),inset 0 1px 0 rgba(255,255,255,.07),0 4px 10px rgba(0,0,0,.25)}
+.btn small{color:#e4ffb8}
+.slimeRun{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:19}
+.slimeRun i{position:absolute;top:-12%;width:13px;border-radius:99px;background:linear-gradient(to bottom,transparent,rgba(165,255,94,.34) 18%,rgba(120,210,65,.55) 72%,rgba(165,255,94,.75));filter:blur(.4px);animation:slimeRunDown linear infinite}
+.slimeRun i:after{content:"";position:absolute;left:50%;bottom:-7px;width:17px;height:17px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(235,255,205,.85),rgba(140,230,80,.72) 55%,rgba(90,170,45,.55))}
+@keyframes slimeRunDown{from{transform:translateY(-35%);height:34%}to{transform:translateY(330%);height:34%}}
+.pondEggs{position:absolute;inset:0;pointer-events:none;z-index:17}
+.bladderSac{position:absolute;width:54px;height:38px;border-radius:58% 42% 55% 45%;background:radial-gradient(circle at 24% 42%,rgba(255,255,240,.95) 0 3px,transparent 4px),radial-gradient(circle at 43% 30%,rgba(255,255,240,.9) 0 3px,transparent 4px),radial-gradient(circle at 60% 52%,rgba(255,255,240,.92) 0 3px,transparent 4px),radial-gradient(circle at 76% 34%,rgba(255,255,240,.85) 0 2px,transparent 3px),radial-gradient(circle at 36% 66%,rgba(255,255,240,.85) 0 2px,transparent 3px),radial-gradient(circle at 68% 72%,rgba(255,255,240,.8) 0 2px,transparent 3px),rgba(235,250,215,.28);border:1px solid rgba(245,255,225,.55);box-shadow:inset 0 0 12px rgba(255,255,240,.35),0 0 10px rgba(200,240,160,.18);animation:pulseEgg 2.8s ease-in-out infinite}
+@keyframes pulseEgg{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.06) rotate(2deg)}}
+.titleCard .bladderSac{width:46px;height:32px;z-index:2}
+#muteBtn{border-color:rgba(140,255,90,.55);color:#d6ffb0}
+#audioPanel{border-color:rgba(140,255,90,.45)}
+.audioToggle{background:rgba(140,255,90,.14);color:#c8ff8a;border-color:rgba(140,255,90,.55)}
+#feed{background:rgba(140,255,90,.16)!important;border:1px solid rgba(140,255,90,.65)!important;color:#d6ffb0!important;box-shadow:0 0 12px rgba(140,255,90,.30),inset 0 1px 0 rgba(255,255,255,.08)!important}
+
+/* ===== dec27b Claire: bright cartoon slimmme + swamp steps ===== */
+.titleDrips,.slimeRun{display:none!important}
+.titleCard{overflow:hidden;padding-top:92px}
+.slimeTop{position:absolute;top:0;left:0;width:100%;height:104px;z-index:1;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
+.titleCard .bladderSac{z-index:3}
+.titleBig,.titleSub,.titleTag,.titleLessons,#startBtn,.titleFine{position:relative;z-index:2}
+.slimeTank{position:absolute;top:0;left:0;width:100%;height:122px;z-index:15;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.30))}
+.pondEggs{z-index:22}
+.slimeDrip{transform-box:fill-box;transform-origin:50% 0;animation:slimeDripStretch ease-in-out infinite alternate}
+@keyframes slimeDripStretch{from{transform:scaleY(.84)}to{transform:scaleY(1.13)}}
+.slimeFall{opacity:0;animation:slimeFallDrop linear infinite}
+@keyframes slimeFallDrop{0%,62%{transform:translateY(0) scale(.7);opacity:0}70%{opacity:.95}92%{transform:translateY(34px) scale(1);opacity:.9}100%{transform:translateY(42px) scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){.slimeDrip,.slimeFall{animation:none}.slimeFall{opacity:0}}
+
+/* ===== dec27c Claire: NO chunky band, thin slime, opening always visible ===== */
+.titleCard{padding-top:52px}
+.slimeTop{height:64px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.slimeTank{height:78px;z-index:13;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+#titleScreen{align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow:hidden}
+.titleCard{max-height:calc(100dvh - 20px);width:min(420px,96vw);padding:52px 18px 14px;display:flex;flex-direction:column;justify-content:center}
+.titleBig{font-size:clamp(42px,13vw,58px);line-height:1.05;padding-top:0}
+.titleSub{margin-top:8px}
+.titleTag{margin:12px 0 10px;font-size:13.5px}
+.titleLessons{font-size:12.5px;line-height:1.4;padding-top:10px}
+.titleLessons div{padding:7px 10px 7px 12px;margin-bottom:6px}
+#startBtn{margin-top:12px;padding:14px;flex:0 0 auto}
+.titleFine{margin-top:8px}
+@media (max-height:720px){
+ .titleCard{padding:44px 16px 12px}
+ .slimeTop{height:52px}
+ .titleBig{font-size:clamp(36px,11vw,46px)}
+ .titleTag{font-size:12.5px;margin:9px 0 8px}
+ .titleLessons{font-size:11.5px;line-height:1.35}
+ .titleLessons div{padding:5px 9px 5px 11px;margin-bottom:5px}
+ #startBtn{padding:12px;margin-top:9px}
+ .titleFine{font-size:10px;margin-top:6px}
+}
+@media (max-height:600px){
+ .titleLessons div:nth-child(2){display:none}
+ .titleTag{display:none}
+}
+
+/* ===== dec27f Claire b+A: clear snail trails only, NO green drips inside tank. Title slime stays. ===== */
+.slimeTank{display:none!important}
+#trailLayer{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="titleScreen">
+  <div class="titleCard"><svg class="slimeTop" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="slimeGradTitle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dff3a"/><stop offset=".55" stop-color="#4fe00f"/><stop offset="1" stop-color="#79f51e"/></linearGradient></defs><g class="slimeDrip" style="animation-delay:0.00s;animation-duration:3.00s"><path d="M24.8 0 C24.8 34 26.2 51 24.3 58 C23.8 65 32.2 65 31.7 58 C29.8 51 31.2 34 31.2 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="26.9" cy="59" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:0.37s;animation-duration:3.35s"><path d="M55.4 0 C55.4 19 56.6 28 55.0 30 C54.6 37 61.4 37 61.0 30 C59.4 28 60.6 19 60.6 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="57.1" cy="31" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:0.74s;animation-duration:3.70s"><path d="M88.4 0 C88.4 46 90.0 69 87.9 80 C87.3 87 96.7 87 96.1 80 C94.0 69 95.6 46 95.6 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="90.7" cy="81" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:1.11s;animation-duration:4.05s"><path d="M123.3 0 C123.3 24 124.5 36 122.9 40 C122.5 47 129.5 47 129.1 40 C127.5 36 128.7 24 128.7 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="125.1" cy="41" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:1.48s;animation-duration:4.40s"><path d="M154.9 0 C154.9 38 156.3 57 154.4 66 C154.0 73 162.0 73 161.6 66 C159.7 57 161.1 38 161.1 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="156.9" cy="67" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:1.85s;animation-duration:3.00s"><path d="M189.6 0 C189.6 16 190.7 25 189.2 26 C188.9 33 195.1 33 194.8 26 C193.3 25 194.4 16 194.4 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="191.2" cy="27" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:2.22s;animation-duration:3.35s"><path d="M220.4 0 C220.4 50 222.0 74 219.9 86 C219.3 93 228.7 93 228.1 86 C226.0 74 227.6 50 227.6 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="222.7" cy="87" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:2.59s;animation-duration:3.70s"><path d="M255.2 0 C255.2 26 256.5 39 254.8 44 C254.4 51 261.6 51 261.2 44 C259.5 39 260.8 26 260.8 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="257.0" cy="45" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:2.96s;animation-duration:4.05s"><path d="M286.9 0 C286.9 40 288.3 59 286.4 68 C286.0 75 294.0 75 293.6 68 C291.7 59 293.1 40 293.1 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="288.9" cy="69" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:3.33s;animation-duration:4.40s"><path d="M319.4 0 C319.4 20 320.6 30 319.0 32 C318.6 39 325.4 39 325.0 32 C323.4 30 324.6 20 324.6 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="321.1" cy="33" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:3.70s;animation-duration:3.00s"><path d="M351.0 0 C351.0 33 352.4 49 350.6 56 C350.1 63 357.9 63 357.4 56 C355.6 49 357.0 33 357.0 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="352.9" cy="57" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><g class="slimeDrip" style="animation-delay:4.07s;animation-duration:3.35s"><path d="M379.5 0 C379.5 23 380.6 34 379.1 38 C378.8 45 385.2 45 384.9 38 C383.4 34 384.5 23 384.5 0 Z" fill="url(#slimeGradTitle)" opacity=".92"/><ellipse cx="381.1" cy="39" rx="1.1" ry="2.4" fill="#e6ff9a" opacity=".8"/></g><circle class="slimeFall" cx="92" cy="96" r="2.6" fill="#7ee81e" style="animation-delay:1.2s;animation-duration:4.8s"/><circle class="slimeFall" cx="224" cy="104" r="3" fill="#7ee81e" style="animation-delay:2.6s;animation-duration:4.8s"/><circle class="slimeFall" cx="322" cy="52" r="2.2" fill="#7ee81e" style="animation-delay:0.4s;animation-duration:4.8s"/><circle class="slimeFall" cx="158" cy="86" r="2.4" fill="#7ee81e" style="animation-delay:3.4s;animation-duration:4.8s"/></svg><div class="bladderSac" style="left:8px;top:10px"></div><div class="bladderSac" style="right:8px;top:64px;animation-delay:.8s"></div><div class="bladderSac" style="right:14px;bottom:54px;animation-delay:1.4s"></div>
+    <div class="titleBig">CREEP</div>
+    <div class="titleSub">By Shrimplicity Games</div>
+    <p class="titleTag">A snail-colony idle. Feed them. Breed them. Let the tank go filthy.</p>
+    <div class="titleLessons">
+      <div><b>FEED</b> — tap FEED to drop food. Snails breed faster while they eat.</div>
+      <div><b>GROW</b> — the colony breeds on its own. Watch the population climb.</div>
+      <div><b>WATER</b> — tap Water Quality to see how it helps or hurts the colony.</div>
+      <div><b>UPGRADE</b> — spend slime on upgrades in UPGRADES.</div>
+      <div><b>EXPAND</b> — better food, new species, stranger tanks. Then collapse it all and start stronger.</div>
+    </div>
+    <button id="startBtn" type="button">TAP TO START</button>
+    <div class="titleFine">Progress autosaves on this device.</div>
+  </div>
+</div>
+
+<div id="top"><div id="titleWrap" title="Tap to see the title screen"><div id="title">CREEP</div><div id="studio">By Shrimplicity Games</div></div><div id="topPills"><div class="pill" id="topStats"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#d5ff9c" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#d5ff9c" stroke-width="1.6"/><circle cx="12" cy="12" r="1.4" fill="#d5ff9c"/></svg><span class="pillLabel">COLONY</span><b id="pop">2</b></div><div class="pill" id="topStats2"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 C12 3 5 11 5 15 a7 7 0 0 0 14 0 C19 11 12 3 12 3 Z" fill="#7ddb8a"/></svg><span class="pillLabel">SLIME</span><b id="slime">0</b></div></div><div id="topMini"><span id="miniSlime">Slime/sec 0</span><span id="miniGrowth">Pop/sec 0</span><span id="miniAch">0/40</span></div></div>
+<div class="toast" id="toast"></div><div id="goalStrip">GOAL: Build the colony.</div>
+<div id="waterStrip">Water Quality: 80% (Clean)</div>
+<div id="waterTip"><b id="waterTipHead">Water Quality: 80% (Clean)</b><br>Clean water breeds fastest (+20%) but yields a little less slime. Murky water pays +30% slime. Toxic water pays +60% slime and boosts mutations, but breeding slows.<br><span class="tiny">Cleaning improves quality. Neglect, feeding, and a growing colony make it worse.</span></div>
+<div id="coach"><span id="coachText"></span><button id="coachX" type="button" aria-label="Dismiss tip">✕</button></div>
+<button id="muteBtn" type="button" aria-label="Sound settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5c1.4 1.2 1.4 5.8 0 7" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/><line id="muteSlash" x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button>
+<div id="audioPanel">
+  <div class="audioRow"><span>Swamp</span><button id="musicToggle" class="audioToggle" type="button">ON</button></div>
+  <div class="audioRow"><span>Sound FX</span><button id="sfxToggle" class="audioToggle" type="button">ON</button></div>
+  <div style="text-align:center;font-size:10px;color:#8fb3b3;padding:6px 0 2px">Music: Lagoon Monster + swamp steps (original, for Creep)</div>
+</div>
+<div id="achPopup"></div>
+<div id="tank"><div id="waterGross"></div><div id="grossFloat"></div><canvas id="trailLayer" aria-hidden="true"></canvas><div id="snailLayer"></div><div id="foodLayer"></div><div id="eggLayer"></div><div class="pondEggs" aria-hidden="true"><div class="bladderSac" style="left:3%;top:8%;animation-delay:0s"></div><div class="bladderSac" style="left:82%;top:12%;animation-delay:0.7s"></div><div class="bladderSac" style="left:8%;top:72%;animation-delay:1.2s"></div><div class="bladderSac" style="left:84%;top:68%;animation-delay:0.4s"></div><div class="bladderSac" style="left:68%;top:86%;animation-delay:1.6s"></div><div class="bladderSac" style="left:20%;top:88%;animation-delay:0.9s"></div></div><div id="substrate"></div><div id="grime"></div><div id="glass"></div></div>
+<audio id="lagoonAudio" src="creep-swamp-ambience-dec27f.mp3" loop preload="auto"></audio><div id="bottom"><button class="btn" id="upgradesBtn">UPGRADES</button><button class="btn" id="feed">FEED<br><small id="feedTxt">FLAKES</small></button><button class="btn" id="achievementsBtn">ACHIEVEMENTS</button></div>
+<div id="modal"><div class="panel"><div class="panelTop"><div class="panelTitle" id="panelTitle">STATS</div><button class="close" id="close">X</button></div><div class="content" id="content"></div></div></div>
+</div>
+
+<script>
+let lastTouchEnd=0;
+document.addEventListener("touchend",function(e){
+ const now=Date.now();
+ if(now-lastTouchEnd<=320)e.preventDefault();
+ lastTouchEnd=now;
+},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+const SAVE_KEY="creep_final_patch_v15";
+const MAX_GAME_NUMBER=1e300;
+function finiteNumber(value,fallback=0){
+ const n=Number(value);
+ return Number.isFinite(n)?Math.max(-MAX_GAME_NUMBER,Math.min(MAX_GAME_NUMBER,n)):fallback;
+}
+function safeAdd(a,b){return finiteNumber(finiteNumber(a)+finiteNumber(b),MAX_GAME_NUMBER)}
+function safeMultiply(...values){
+ let result=1;
+ for(const value of values){
+  const n=finiteNumber(value);
+  if(result===0||n===0)return 0;
+  if(Math.abs(result)>MAX_GAME_NUMBER/Math.abs(n))return Math.sign(result)*Math.sign(n)*MAX_GAME_NUMBER;
+  result*=n;
+ }
+ return finiteNumber(result,MAX_GAME_NUMBER);
+}
+function safeCost(base,scale,level){
+ const exponent=finiteNumber(level,0)*Math.log(scale)+Math.log(base);
+ if(!Number.isFinite(exponent)||exponent>=Math.log(MAX_GAME_NUMBER))return MAX_GAME_NUMBER;
+ return Math.min(MAX_GAME_NUMBER,Math.floor(Math.exp(exponent)));
+}
+const OLD_SAVE_KEYS=["creep_species_mobile_gross_v1","creep_mobile_food_holdbuy_v2","creep_mobile_food_holdbuy_v3","creep_mobile_perf_v4","creep_mobile_safe_perf_v5","creep_mobile_savekill_v6","creep_hotfix_v7","creep_hotfix_savekill_v8","creep_emergency_perf_v9","creep_noeggs_species_v10","creep_noeggs_species_v11"];
+for(const k of OLD_SAVE_KEYS){try{localStorage.removeItem(k);}catch(e){}}
+const $=id=>document.getElementById(id);
+const tank=$("tank"),snailLayer=$("snailLayer"),foodLayer=$("foodLayer"),eggLayer=$("eggLayer");
+const popEl=$("pop"),slimeEl=$("slime"),feedBtn=$("feed"),feedTxt=$("feedTxt"),toastEl=$("toast"),modal=$("modal"),content=$("content");
+const miniSlime=$("miniSlime"),miniGrowth=$("miniGrowth"),miniAch=$("miniAch");
+
+const foods=[
+ {id:"flakes",name:"Flakes",unlock:0,potBase:500000,durBase:800000,boost:.50,duration:8.5,css:"flakes",flavor:"Starter food. Cheap little leaf-chips for the first wet mistake."},
+ {id:"zucchini",name:"Zucchini",unlock:500000,potBase:750000,durBase:1200000,boost:.65,duration:9,css:"zucchini",flavor:"Blanched, soft, gone in seconds. The colony has opinions about vegetables now."},
+ {id:"pellets",name:"Pellets",unlock:10000000,potBase:15000000,durBase:20000000,boost:.90,duration:10,css:"pellets",flavor:"Round, dense, suspicious. The colony notices the pattern."},
+ {id:"spinach",name:"Spinach",unlock:100000000,potBase:150000000,durBase:200000000,boost:1.05,duration:10,css:"spinach",flavor:"Dark green, slightly soggy, weirdly popular. Popeye would be confused."},
+ {id:"cucumber",name:"Cucumber",unlock:500000000,potBase:750000000,durBase:900000000,boost:1.20,duration:11,css:"cucumber",flavor:"Cool, crisp, mostly water. They eat it anyway."},
+ {id:"wafer",name:"Wafers",unlock:1000000000,potBase:800000000,durBase:1000000000,boost:1.35,duration:12,css:"wafer",flavor:"A sinking green moon. They arrive before it touches the floor."},
+ {id:"shrimp-pellets",name:"Shrimp Pellets",unlock:10000000000,potBase:15000000000,durBase:20000000000,boost:1.55,duration:11,css:"shrimp-pellets",flavor:"Tiny brown cylinders of ambition. Smells like a pet store."},
+ {id:"bloodworms",name:"Bloodworms",unlock:100000000000,potBase:70000000000,durBase:90000000000,boost:2.10,duration:10,css:"bloodworms",flavor:"The water accepts the offering. Nobody asks where it came from."},
+ {id:"mulberry",name:"Mulberry Leaves",unlock:1000000000000,potBase:1500000000000,durBase:2000000000000,boost:2.45,duration:11,css:"mulberry",flavor:"Leaves from a tree the snails have never met. They approve."},
+ {id:"gummy-snails",name:"Gummy Snail",unlock:10000000000000,potBase:15000000000000,durBase:20000000000000,boost:2.65,duration:10,css:"gummy-snails",flavor:"A candy snail for real snails. The irony is delicious. Literally."},
+ {id:"star-shards",name:"Star",unlock:50000000000000,potBase:75000000000000,durBase:90000000000000,boost:2.90,duration:10,css:"star-shards",flavor:"A piece of the sky, dropped in the tank. It sparkles. They do not care."},
+ {id:"souls",name:"Souls",unlock:100000000000000,potBase:90000000000000,durBase:120000000000000,boost:3.20,duration:9,css:"souls",flavor:"Technically edible, spiritually rude."}
+];
+
+
+const SPECIES=[
+ {id:"bladder",name:"Bladder Snail",cost:0,bonus:1.00,scale:.95,weight:10,flavor:"Small, brown, everywhere. The starter snail.",img:"creep-sprites/bladder.png"},
+ {id:"ramshorn",name:"Red Ramshorn",cost:1e8,bonus:1.15,scale:.82,weight:7,flavor:"A flat red disc. The colony becomes decorative.",img:"creep-sprites/ramshorn.png"},
+ {id:"mysteryGold",name:"Golden Mystery",cost:1e10,bonus:1.45,scale:.68,weight:5,flavor:"A big golden apple. Very fancy. Very slow.",img:"creep-sprites/golden.png"},
+ {id:"neriteZebra",name:"Zebra Nerite",cost:1e12,bonus:1.90,scale:.78,weight:4,flavor:"Cream shell, black lightning. Cleans the glass.",img:"creep-sprites/zebra-nerite.png"},
+ {id:"assassin",name:"Assassin Snail",cost:1e14,bonus:2.30,scale:.72,weight:3,flavor:"Yellow cone, dark stripes. It hunts other snails.",img:"creep-sprites/assassin.png"},
+ {id:"rabbit",name:"Ivory Mystery",cost:1e16,bonus:2.80,scale:.62,weight:3,flavor:"A pale white apple. Quiet, round, and very fancy.",img:"creep-sprites/ivory.png"},
+ {id:"mysteryBlue",name:"Blue Mystery",cost:1e18,bonus:3.40,scale:.68,weight:2,flavor:"The golden mystery's cool blue cousin.",img:"creep-sprites/blue.png"},
+ {id:"neriteHorned",name:"Horned Nerite",cost:1e20,bonus:4.10,scale:.78,weight:2,flavor:"An olive shell with spikes. Do not step on it.",img:"creep-sprites/horned-nerite.png"},
+ {id:"pagoda",name:"Pagoda Snail",cost:1e22,bonus:4.90,scale:.66,weight:2,flavor:"A stacked stone tower that crawls.",img:"creep-sprites/pagoda.png"},
+ {id:"spixi",name:"Zebra Apple Snail",cost:1e24,bonus:5.80,scale:.74,weight:1,flavor:"Bold stripes on cream. The rarest shell in the tank.",img:"creep-sprites/zebra-apple.png"}
+];
+function speciesById(id){return SPECIES.find(s=>s.id===id)}
+function hasSpecies(id){return !!(state.species&&state.species[id])}
+function unlockedSpecies(){return SPECIES.filter(s=>hasSpecies(s.id))}
+function currentSpecies(){
+ const un=unlockedSpecies();
+ return un.length?un[un.length-1].id:"bladder";
+}
+function speciesUnlockHTML(){
+ return SPECIES.slice(1).map((s,i)=>{
+  const un=hasSpecies(s.id),prev=SPECIES[i],prevOk=hasSpecies(prev.id);
+  return `<div class="statLine"><b>${s.name.toUpperCase()}</b><br>
+  ${un?'<span class="maxed">UNLOCKED • x'+s.bonus.toFixed(2)+' slime production</span>':(prevOk?'Cost: '+fmt(s.cost)+' slime':'Locked until '+prev.name)}<br>
+  <div class="effect">Effect: Resets the run, switches the whole colony to this species, and increases slime production.</div>
+  <div class="flavor">"${s.flavor}"</div>
+  <button class="buyBtn" ${un||!prevOk?'disabled':''} onclick="unlockSpecies('${s.id}')">UNLOCK + RESET</button></div>`;
+ }).join('');
+}
+
+const stateDefault=()=>({
+ realPop:2,
+ slime:0,
+ totalEggs:0,
+ totalFeeds:0,
+ totalSlimeEarned:0,
+ highestPop:2,
+ totalUpgrades:0,
+ achievements:{},
+ createdAt:Date.now(),
+ lastSave:Date.now(),
+ upgrades:{rich:0,slimy:0,warm:0,calcium:0},
+ foodTier:0,
+ foodUp:{potency:0,duration:0},
+ eggProgress:0,
+ species:{bladder:true},
+ buyQty:1,
+ slimeBonus:1,
+ condition:20,
+ careMode:"balanced",
+ biomass:0,
+ totalBiomass:0,
+ collapses:0,
+ mutations:{shell:0,glands:0,dormant:0,toxic:0,mind:0},
+ evolution:{breed:0,slime:0,offline:0,mutation:0,retention:0},
+ tankType:"starter",
+ unlockedTanks:{starter:true},
+ nextEventAt:Date.now()+120000,
+ eventSeen:0,
+ audio:{music:true,sfx:true},
+ coachStep:0,
+ coachStepAt:0,
+ onboarded:false,
+ titleSeen:false
+});
+
+let state=stateDefault(),snails=[],feedCooldown=0,activeFood=null,tickCount=0;
+try{
+ const raw=localStorage.getItem(SAVE_KEY);
+ if(raw){
+  const loaded=JSON.parse(raw);
+  state={...stateDefault(),...loaded};
+  state.upgrades={...stateDefault().upgrades,...(loaded.upgrades||{})};
+  state.foodUp={...stateDefault().foodUp,...(loaded.foodUp||{})};
+  state.achievements={...(loaded.achievements||{})};
+  state.mutations={...stateDefault().mutations,...(loaded.mutations||{})};
+  state.evolution={...stateDefault().evolution,...(loaded.evolution||{})};
+  state.unlockedTanks={...stateDefault().unlockedTanks,...(loaded.unlockedTanks||{})};
+  state.audio={...stateDefault().audio,...(loaded.audio||{})};
+  for(const key of ["realPop","slime","totalEggs","totalFeeds","totalSlimeEarned","highestPop","totalUpgrades","biomass","totalBiomass","collapses","eggProgress"]){
+   state[key]=Math.max(0,finiteNumber(state[key],stateDefault()[key]||0));
+  }
+  for(const group of ["upgrades","foodUp","mutations","evolution"]){
+   for(const key of Object.keys(state[group]))state[group][key]=Math.max(0,Math.floor(finiteNumber(state[group][key],0)));
+  }
+  if(!state.highestPop)state.highestPop=state.realPop||2;
+  if(!state.totalSlimeEarned)state.totalSlimeEarned=0;
+  if(!state.totalUpgrades)state.totalUpgrades=0;
+  if(!state.species||typeof state.species!=="object")state.species={bladder:true};
+  if(!state.species.bladder)state.species.bladder=true;
+  if(!state.buyQty)state.buyQty=1;
+  // v17 migration: old chain had 3 unlocks (ramshorn, MTS, mystery); grant
+  // that many species in the new chain so no progress is lost. MTS is gone.
+  if(loaded.unlockedRamshorn||loaded.unlockedMTS||loaded.unlockedMystery){
+   const n=(loaded.unlockedRamshorn?1:0)+(loaded.unlockedMTS?1:0)+(loaded.unlockedMystery?1:0);
+   for(let i=0;i<=n&&i<SPECIES.length;i++)state.species[SPECIES[i].id]=true;
+  }
+  if(!state.slimeBonus)state.slimeBonus=1;
+  state.slimeBonus=Math.max(state.slimeBonus||1,...unlockedSpecies().map(s=>s.bonus));
+ }
+}catch(e){}
+
+/* Save availability probe: in some portal embeds localStorage is blocked.
+   The game must keep playing anyway (in-memory progress) instead of
+   throwing or nagging the player with a popup. */
+let saveWorks=true;
+try{localStorage.setItem("__creep_probe__","1");localStorage.removeItem("__creep_probe__");}catch(e){saveWorks=false;}
+function save(){if(!saveWorks)return;try{state.lastSave=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){saveWorks=false;}}
+function safeSave(){try{save();}catch(e){}}
+window.addEventListener("pagehide",safeSave);
+window.addEventListener("beforeunload",safeSave);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")safeSave();});
+function fmt(n){
+ n=Number(n)||0;
+ const abs=Math.abs(n);
+ const trim=x=>Number(x).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1");
+ const units=[[1e300,"Nonog"], [1e297,"Ocnog"], [1e294,"Spnog"], [1e291,"Sxnog"], [1e288,"Qinog"], [1e285,"Qanog"], [1e282,"Tnog"], [1e279,"Dnog"], [1e276,"Unog"], [1e273,"Nog"], [1e270,"Noocg"], [1e267,"Ococg"], [1e264,"Spocg"], [1e261,"Sxocg"], [1e258,"Qiocg"], [1e255,"Qaocg"], [1e252,"Tocg"], [1e249,"Docg"], [1e246,"Uocg"], [1e243,"Ocg"], [1e240,"Nospg"], [1e237,"Ocspg"], [1e234,"Spspg"], [1e231,"Sxspg"], [1e228,"Qispg"], [1e225,"Qaspg"], [1e222,"Tspg"], [1e219,"Dspg"], [1e216,"Uspg"], [1e213,"Spg"], [1e210,"Nosxg"], [1e207,"Ocsxg"], [1e204,"Spsxg"], [1e201,"Sxsxg"], [1e198,"Qisxg"], [1e195,"Qasxg"], [1e192,"Tsxg"], [1e189,"Dsxg"], [1e186,"Usxg"], [1e183,"Sxg"], [1e180,"Noqig"], [1e177,"Ocqig"], [1e174,"Spqig"], [1e171,"Sxqig"], [1e168,"Qiqig"], [1e165,"Qaqig"], [1e162,"Tqig"], [1e159,"Dqig"], [1e156,"Uqig"], [1e153,"Qig"], [1e150,"Noqag"], [1e147,"Ocqag"], [1e144,"Spqag"], [1e141,"Sxqag"], [1e138,"Qiqag"], [1e135,"Qaqag"], [1e132,"Tqag"], [1e129,"Dqag"], [1e126,"Uqag"], [1e123,"Qag"], [1e120,"Notg"], [1e117,"Octg"], [1e114,"Sptg"], [1e111,"Sxtg"], [1e108,"Qitg"], [1e105,"Qatg"], [1e102,"Ttg"], [1e99,"Dtg"], [1e96,"Utg"], [1e93,"Tg"], [1e90,"Novg"], [1e87,"Ocvg"], [1e84,"Spvg"], [1e81,"Sxvg"], [1e78,"Qivg"], [1e75,"Qavg"], [1e72,"Tvg"], [1e69,"Dvg"], [1e66,"Uvg"], [1e63,"Vg"], [1e60,"Nod"], [1e57,"Ocd"], [1e54,"Spd"], [1e51,"Sxd"], [1e48,"Qid"], [1e45,"Qad"], [1e42,"Td"], [1e39,"Dd"], [1e36,"Ud"], [1e33,"Dc"], [1e30,"No"], [1e27,"Oc"], [1e24,"Sp"], [1e21,"Sx"], [1e18,"Qi"], [1e15,"Qa"], [1e12,"T"], [1e9,"B"], [1e6,"M"], [1e3,"K"]];
+ for(const [v,suf] of units){if(abs>=v)return trim(n/v)+suf;}
+ return Math.floor(n).toString();
+}
+function fullFmt(n){
+ n=Number(n)||0;
+ const abs=Math.abs(n);
+ const trim=x=>Number(x).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1");
+ const units=[[1e300,"novemnonagintillion"], [1e297,"octononagintillion"], [1e294,"septennonagintillion"], [1e291,"sexnonagintillion"], [1e288,"quinnonagintillion"], [1e285,"quattuornonagintillion"], [1e282,"trenonagintillion"], [1e279,"duononagintillion"], [1e276,"unnonagintillion"], [1e273,"nonagintillion"], [1e270,"novemoctogintillion"], [1e267,"octooctogintillion"], [1e264,"septenoctogintillion"], [1e261,"sexoctogintillion"], [1e258,"quinoctogintillion"], [1e255,"quattuoroctogintillion"], [1e252,"treoctogintillion"], [1e249,"duooctogintillion"], [1e246,"unoctogintillion"], [1e243,"octogintillion"], [1e240,"novemseptuagintillion"], [1e237,"octoseptuagintillion"], [1e234,"septenseptuagintillion"], [1e231,"sexseptuagintillion"], [1e228,"quinseptuagintillion"], [1e225,"quattuorseptuagintillion"], [1e222,"treseptuagintillion"], [1e219,"duoseptuagintillion"], [1e216,"unseptuagintillion"], [1e213,"septuagintillion"], [1e210,"novemsexagintillion"], [1e207,"octosexagintillion"], [1e204,"septensexagintillion"], [1e201,"sexsexagintillion"], [1e198,"quinsexagintillion"], [1e195,"quattuorsexagintillion"], [1e192,"tresexagintillion"], [1e189,"duosexagintillion"], [1e186,"unsexagintillion"], [1e183,"sexagintillion"], [1e180,"novemquinquagintillion"], [1e177,"octoquinquagintillion"], [1e174,"septenquinquagintillion"], [1e171,"sexquinquagintillion"], [1e168,"quinquinquagintillion"], [1e165,"quattuorquinquagintillion"], [1e162,"trequinquagintillion"], [1e159,"duoquinquagintillion"], [1e156,"unquinquagintillion"], [1e153,"quinquagintillion"], [1e150,"novemquadragintillion"], [1e147,"octoquadragintillion"], [1e144,"septenquadragintillion"], [1e141,"sexquadragintillion"], [1e138,"quinquadragintillion"], [1e135,"quattuorquadragintillion"], [1e132,"trequadragintillion"], [1e129,"duoquadragintillion"], [1e126,"unquadragintillion"], [1e123,"quadragintillion"], [1e120,"novemtrigintillion"], [1e117,"octotrigintillion"], [1e114,"septentrigintillion"], [1e111,"sextrigintillion"], [1e108,"quintrigintillion"], [1e105,"quattuortrigintillion"], [1e102,"tretrigintillion"], [1e99,"duotrigintillion"], [1e96,"untrigintillion"], [1e93,"trigintillion"], [1e90,"novemvigintillion"], [1e87,"octovigintillion"], [1e84,"septenvigintillion"], [1e81,"sexvigintillion"], [1e78,"quinvigintillion"], [1e75,"quattuorvigintillion"], [1e72,"trevigintillion"], [1e69,"duovigintillion"], [1e66,"unvigintillion"], [1e63,"vigintillion"], [1e60,"novemdecillion"], [1e57,"octodecillion"], [1e54,"septendecillion"], [1e51,"sexdecillion"], [1e48,"quindecillion"], [1e45,"quattuordecillion"], [1e42,"tredecillion"], [1e39,"duodecillion"], [1e36,"undecillion"], [1e33,"decillion"], [1e30,"nonillion"], [1e27,"octillion"], [1e24,"septillion"], [1e21,"sextillion"], [1e18,"quintillion"], [1e15,"quadrillion"], [1e12,"trillion"], [1e9,"billion"], [1e6,"million"], [1e3,"thousand"]];
+ for(const [v,name] of units){if(abs>=v)return trim(n/v)+" "+name;}
+ return Math.floor(n).toString();
+}
+function rand(a,b){return Math.random()*(b-a)+a}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function substrateTop(){return tank.clientHeight-105}
+function laneY(depth){return substrateTop()+(5-depth)*15+rand(-2,2)}
+function targetVisible(){return Math.min(28,Math.max(2,Math.floor(state.realPop)))}
+
+const TANKS={
+ starter:{name:"Starter Aquarium",desc:"Balanced glass box. Innocent for now.",breed:1,slime:1,mut:1},
+ blackwater:{name:"Blackwater Tank",desc:"Slow breeding, rich residue.",breed:.82,slime:1.55,mut:1.15},
+ breeder:{name:"Heated Breeder",desc:"Population detonates. Water follows.",breed:1.55,slime:.88,mut:1},
+ abandoned:{name:"Abandoned Store Tank",desc:"Hostile, filthy, mutation-prone.",breed:.72,slime:1.25,mut:2.0}
+};
+const MUTATIONS={
+ shell:{name:"Thick Shells",desc:"+10% breeding per level.",base:2e10,max:5},
+ glands:{name:"Slime Glands",desc:"+18% slime per level.",base:5e10,max:5},
+ dormant:{name:"Dormant Eggs",desc:"+15% offline efficiency per level.",base:2e11,max:4},
+ toxic:{name:"Toxic Mucus",desc:"+20% slime in filthy water per level.",base:8e11,max:4},
+ mind:{name:"Colony Mind",desc:"+8% to all production per level.",base:5e12,max:5}
+};
+const EVOS={
+ breed:{name:"Inherited Fertility",desc:"+15% breeding permanently.",base:2},
+ slime:{name:"Permanent Residue",desc:"+20% slime permanently.",base:2},
+ offline:{name:"Dormancy",desc:"+20% offline efficiency.",base:3},
+ mutation:{name:"Unstable Genome",desc:"Mutations cost 12% less.",base:3},
+ retention:{name:"Carryover",desc:"Start collapsed runs with more slime.",base:5}
+};
+function tankData(){return TANKS[state.tankType]||TANKS.starter}
+function conditionEffects(){
+ const c=state.condition||0;
+ if(c<35)return {breed:1.20,slime:.92,mut:.65,label:"CLEAN"};
+ if(c<70)return {breed:1.02,slime:1.30,mut:1,label:"MURKY"};
+ return {breed:.90,slime:1.60*(1+(state.mutations.toxic||0)*.20),mut:1.8,label:"TOXIC"};
+}
+/* One consistent water display: quality is the inverse of the internal
+   filth number (condition). Quality >65 = Clean, 31–65 = Murky, <=30 = Toxic,
+   matching the CLEAN/MURKY/TOXIC thresholds above. */
+function waterQuality(){return Math.round(100-(state.condition||0));}
+function waterLabel(){const q=waterQuality();if(q>65)return "Clean";if(q>=31)return "Murky";return "Toxic";}
+function mutationMult(){
+ return safeMultiply(1+(state.mutations.shell||0)*.10,1+(state.mutations.mind||0)*.08);
+}
+function slimeMutationMult(){
+ return safeMultiply(1+(state.mutations.glands||0)*.18,1+(state.mutations.mind||0)*.08);
+}
+function evoBreed(){return 1+(state.evolution.breed||0)*.15}
+function evoSlime(){return 1+(state.evolution.slime||0)*.20}
+function mutationCost(id){
+ const m=MUTATIONS[id],lvl=state.mutations[id]||0;
+ return Math.min(MAX_GAME_NUMBER,Math.floor(safeMultiply(safeCost(m.base,3.1,lvl),Math.pow(.88,state.evolution.mutation||0))));
+}
+function evoCost(id){const e=EVOS[id],lvl=state.evolution[id]||0;return Math.min(MAX_GAME_NUMBER,Math.ceil(safeCost(e.base,1.75,lvl)))}
+function collapseReward(){
+ const popScore=Math.max(0,Math.log10(Math.max(1,state.highestPop))-12);
+ const slimeScore=Math.max(0,Math.log10(Math.max(1,state.totalSlimeEarned))-12)*.45;
+ const muts=Object.values(state.mutations).reduce((a,b)=>a+b,0)*.22;
+ return Math.max(1,Math.floor(1+popScore+slimeScore+muts));
+}
+function nextGoal(){
+ for(const s of SPECIES){if(!hasSpecies(s.id))return "Unlock "+s.name+" • "+fmt(s.cost)+" slime";}
+ if(state.foodTier<foods.length-1)return "Push deeper • unlock "+foods[state.foodTier+1].name;
+ if(state.realPop<1e15)return "Reach 1Qa population to collapse the tank";
+ return "Tank collapse available • harvest Biomass";
+}
+
+function currentFood(){return foods[state.foodTier]}
+function foodDuration(){return (currentFood().duration + state.foodUp.duration*1.4)*1000}
+function foodPotency(){return currentFood().boost + state.foodUp.potency*.18}
+function hatchTime(){return Math.max(6,14-state.upgrades.calcium)}
+function breedingRate(){
+ const ce=conditionEffects(),td=tankData();
+ return 0.015*(1+state.upgrades.rich*0.12)*(1+state.upgrades.calcium*0.08)*(1+state.upgrades.warm*0.012)
+ *mutationMult()*evoBreed()*ce.breed*td.breed*(activeFood?(1+foodPotency()):1);
+}
+function slimePerSecond(){
+ const ce=conditionEffects(),td=tankData();
+ return safeMultiply(state.realPop,.12,1+state.upgrades.slimy*.15,state.slimeBonus,slimeMutationMult(),evoSlime(),ce.slime,td.slime);
+}
+function showToast(t){toastEl.textContent=t;toastEl.style.opacity=1;setTimeout(()=>toastEl.style.opacity=0,1700)}
+
+function speciesHTML(species){const s=speciesById(species);return s?'<img src="'+s.img+'" alt="'+s.name+'" draggable="false">':"";}
+function speciesScale(species,depth){
+ const base=.72+depth*.035;
+ const s=speciesById(species);
+ return base*(s?s.scale:1);
+}
+
+function createSnail(){
+ const species=currentSpecies(); const el=document.createElement("div"); el.className="snail "+species; el.innerHTML=speciesHTML(species); snailLayer.appendChild(el);
+ const depth=Math.ceil(rand(1,5));
+ snails.push({el,species,x:rand(38,Math.max(64,tank.clientWidth-90)),y:laneY(depth),tx:rand(38,Math.max(64,tank.clientWidth-90)),ty:laneY(depth),depth,dir:Math.random()<.5?-1:1,speed:rand(.0014,.0032),idle:rand(140,420)});
+}
+function syncVisible(){const target=targetVisible();while(snails.length<target)createSnail();while(snails.length>target){const s=snails.pop();s.el.remove()}}
+
+
+/* clear snail trails (dec27f): glossy transparent ribbons behind snails, fade out */
+const trailCanvas=document.getElementById("trailLayer"),trailCtx=trailCanvas?trailCanvas.getContext("2d"):null;
+function sizeTrails(){if(!trailCanvas)return;const w=tank.clientWidth,h=tank.clientHeight;if(trailCanvas.width!==w||trailCanvas.height!==h){trailCanvas.width=w;trailCanvas.height=h;}}
+function drawTrail(s,px,py,scale){
+ if(!trailCtx)return;sizeTrails();
+ const footY=s.y+34*scale, pFootY=py+34*scale;
+ const cx=s.x+32*scale, pcx=px+32*scale;
+ if(Math.hypot(cx-pcx,footY-pFootY)<0.4||Math.hypot(cx-pcx,footY-pFootY)>60)return;
+ trailCtx.save();trailCtx.lineCap="round";trailCtx.lineJoin="round";
+ // clear wet ribbon: pale translucent, NOT green
+ trailCtx.strokeStyle="rgba(235,248,240,0.30)";trailCtx.lineWidth=Math.max(6,13*scale);
+ trailCtx.beginPath();trailCtx.moveTo(pcx,pFootY);trailCtx.lineTo(cx,footY);trailCtx.stroke();
+ // glossy centre highlight
+ trailCtx.strokeStyle="rgba(255,255,255,0.55)";trailCtx.lineWidth=Math.max(1.6,3.2*scale);
+ trailCtx.beginPath();trailCtx.moveTo(pcx,pFootY-1.5);trailCtx.lineTo(cx,footY-1.5);trailCtx.stroke();
+ trailCtx.restore();
+}
+function fadeTrails(){if(!trailCtx||!trailCanvas.width)return;trailCtx.save();trailCtx.globalCompositeOperation="destination-out";trailCtx.fillStyle="rgba(0,0,0,0.012)";trailCtx.fillRect(0,0,trailCanvas.width,trailCanvas.height);trailCtx.restore();}
+let lastMoveFrame=0;
+function moveSnails(ts=0){
+ if(ts-lastMoveFrame<48){requestAnimationFrame(moveSnails);return;}
+ lastMoveFrame=ts;
+ const w=tank.clientWidth;
+ for(const s of snails){
+   if(s.idle>0)s.idle-=3;
+   else if(Math.random()<.035){
+     if(activeFood&&activeFood.landed){s.tx=activeFood.x+(s.fx||0);s.ty=s.y;}
+     else{s.tx=rand(24,Math.max(64,w-115));if(Math.random()<.35)s.depth=clamp(s.depth+(Math.random()<.5?-1:1),1,5);s.ty=laneY(s.depth)}
+     s.idle=rand(90,260);
+   }
+   s.ty=Math.min(s.ty,substrateTop()+60);
+   const _px=s.x,_py=s.y;
+   const mult=(activeFood&&activeFood.landed?2.5:1)*(1+state.upgrades.warm*0.045);
+   if(activeFood&&activeFood.landed){const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy)||1,step=Math.min(d,16);s.x+=dx/d*step;s.y+=dy/d*step;}
+   else{s.x+=(s.tx-s.x)*s.speed*mult*5;s.y+=(s.ty-s.y)*s.speed*mult*5;}
+   s.dir=(s.tx-s.x)>=0?1:-1;
+   const scale=speciesScale(s.species,s.depth);
+   s.el.style.zIndex=10+s.depth;
+   drawTrail(s,_px,_py,scale);
+   s.el.style.transform="translate3d("+s.x.toFixed(1)+"px,"+s.y.toFixed(1)+"px,0) "+(s.dir<0?"scaleX(-1) ":"")+"scale("+scale.toFixed(3)+")";
+ }
+ fadeTrails();
+ requestAnimationFrame(moveSnails);
+}
+
+const FOOD_IMG={
+ flakes:'creep-sprites/food-flakes.png',
+ zucchini:'creep-sprites/food-zucchini.png',
+ pellets:'creep-sprites/food-pellets.png',
+ spinach:'creep-sprites/food-spinach.png',
+ cucumber:'creep-sprites/food-cucumber.png',
+ wafer:'creep-sprites/food-wafer.png',
+ 'shrimp-pellets':'creep-sprites/food-shrimp-pellets.png',
+ bloodworms:'creep-sprites/food-bloodworms.png',
+ mulberry:'creep-sprites/food-mulberry.png',
+ 'gummy-snails':'creep-sprites/food-gummy-snails.png',
+ 'star-shards':'creep-sprites/food-star-shards.png',
+ souls:'creep-sprites/food-souls.png'
+};
+function dropFood(){
+ if(activeFood||feedCooldown>0)return;
+ const food=currentFood();
+ const el=document.createElement("div"); el.className="food "+food.css; el.innerHTML=FOOD_IMG[food.css]?'<img src="'+FOOD_IMG[food.css]+'" style="width:100%;display:block">':""; foodLayer.appendChild(el);
+ const x=rand(90,Math.max(120,tank.clientWidth-90)); let y=-30; const subH=document.getElementById("substrate").clientHeight; const target=tank.clientHeight-subH+28; activeFood={el,x,y,type:food.id,landed:false};
+ let lastFall=performance.now();const dropTime=lastFall;
+ const fallTimer=setInterval(()=>{
+   if(!activeFood||activeFood.el!==el){clearInterval(fallTimer);return;}
+   const now=performance.now();const dt=Math.min(1,(now-lastFall)/1000);lastFall=now;
+   y+=190*dt; if(now-dropTime>4000)y=target; activeFood.y=y; el.style.left=x+"px"; el.style.top=y+"px";
+   if(y<target)return;
+   clearInterval(fallTimer);activeFood.y=target;activeFood.landed=true;for(const s of snails){s.fx=rand(-70,70);s.tx=x+s.fx;s.ty=s.y;s.idle=0}
+   setTimeout(()=>{if(activeFood&&activeFood.el===el){el.remove();activeFood=null}},foodDuration())
+ },16); state.totalFeeds++; state.condition=clamp((state.condition||0)+3.5,0,100); checkAchievements(); feedCooldown=Math.max(8,22-state.upgrades.warm*.12); feedBtn.disabled=true; sfxPlip();
+}
+
+function addDirectBirths(){
+ const births=Math.floor(state.eggProgress);
+ if(births<=0)return;
+ state.eggProgress-=births;
+ state.realPop=safeAdd(state.realPop,births);
+ state.totalEggs=safeAdd(state.totalEggs,births);
+ syncVisible();
+}
+
+
+function gameTick(){
+ const slimeGain=slimePerSecond()/5;
+ state.slime=safeAdd(state.slime,slimeGain);
+ state.totalSlimeEarned=safeAdd(state.totalSlimeEarned,slimeGain);
+ state.highestPop=Math.max(state.highestPop||0,state.realPop);
+ state.eggProgress=safeAdd(state.eggProgress,safeMultiply(state.realPop,breedingRate(),.2));
+ addDirectBirths();
+ const mode=state.careMode||"balanced";
+ const logp=Math.max(0,Math.log10(Math.max(10,state.realPop))-4);
+ const drift=(mode==="neglect"?.020:mode==="clean"?-.018:.004)+(logp*.0015);
+ state.condition=clamp((state.condition||20)+drift,0,100);
+ if(Date.now()>=(state.nextEventAt||0)){triggerEvent();state.nextEventAt=Date.now()+90000+Math.random()*120000;}
+ checkAchievements();
+ if(feedCooldown>0){feedCooldown-=.2;feedTxt.textContent=Math.ceil(feedCooldown)+"s";if(feedCooldown<=0){feedCooldown=0;feedBtn.disabled=false;feedTxt.textContent=currentFood().name.toUpperCase()}}
+ syncVisible();
+ tickCount++;
+ if(tickCount%3===0)updateUI();
+ coachTick();
+}
+
+
+function murkValue(){
+ const cond=(state.condition||0)/100;
+ const logp=Math.max(0,Math.log10(Math.max(10,state.realPop))-8)/10;
+ return clamp(0.55*cond+0.45*clamp(logp,0,1),0,1);
+}
+function lerpColor(a,b,t){
+ const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16));
+ const pb=[1,3,5].map(i=>parseInt(b.substr(i,2),16));
+ return "#"+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,"0")).join("");
+}
+let lastMurk=-1;
+function updateWaterVisuals(){
+ const m=murkValue();
+ if(Math.abs(m-lastMurk)<0.01&&lastMurk>=0)return;
+ lastMurk=m;
+ const clear=["#6d8a42","#4a652c","#2c421c"],murky=["#8aa83e","#5d7a26","#374d16"],toxic=["#7a941c","#4d6b12","#2e2c12"];
+ const t1=clamp(m/0.55,0,1),t2=clamp((m-0.55)/0.45,0,1);
+ const top=lerpColor(lerpColor(clear[0],murky[0],t1),toxic[0],t2);
+ const mid=lerpColor(lerpColor(clear[1],murky[1],t1),toxic[1],t2);
+ const deep=lerpColor(lerpColor(clear[2],murky[2],t1),toxic[2],t2);
+ tank.style.background="linear-gradient(105deg,transparent 0 14%,rgba(255,255,255,.065) 17%,transparent 20%),linear-gradient(to bottom,"+top+" 0%,"+mid+" 40%,"+deep+" 70%,#17110d 100%)";
+ const wg=$("waterGross"),gf=$("grossFloat"),gr=$("grime");
+ if(wg)wg.style.opacity=(0.08+0.5*m).toFixed(3);
+ if(gf)gf.style.opacity=(0.02+0.2*m).toFixed(3);
+ if(gr)gr.style.opacity=(0.03+0.33*m).toFixed(3);
+}
+function updateUI(){
+ popEl.textContent=fmt(state.realPop);
+ slimeEl.textContent=fmt(state.slime);
+ if(miniSlime)miniSlime.textContent="Slime/sec "+fmt(slimePerSecond());
+ if(miniGrowth)miniGrowth.textContent="Pop/sec "+fmt(state.realPop*breedingRate());
+ if(miniAch)miniAch.textContent=Object.keys(state.achievements||{}).length+"/"+ACHIEVEMENTS.length;
+ updateWaterVisuals();
+ const gs=$("goalStrip");if(gs)gs.textContent="GOAL: "+nextGoal();
+ const ws=$("waterStrip");if(ws)ws.textContent="Water Quality: "+waterQuality()+"% ("+waterLabel()+")";
+ const wth=$("waterTipHead");if(wth)wth.textContent="Water Quality: "+waterQuality()+"% ("+waterLabel()+")";
+ if(feedCooldown<=0){feedTxt.textContent=currentFood().name.toUpperCase();if(!activeFood)feedBtn.disabled=false;}
+}
+
+function upgradeCost(base,scale,lvl){return safeCost(base,scale,lvl)}
+function bulkCost(base,scale,lvl,n){
+ let total=0;
+ for(let i=0;i<n;i++){total=safeAdd(total,safeCost(base,scale,lvl+i));if(total>=MAX_GAME_NUMBER)return MAX_GAME_NUMBER;}
+ return total;
+}
+function maxAffordable(base,scale,lvl,budget,cap){
+ let n=0,total=0;
+ while(n<(cap||250)){const c=safeCost(base,scale,lvl+n);if(total+c>budget)break;total+=c;n++;}
+ return n;
+}
+function buyQtyCount(base,scale,lvl,cap){
+ if(state.buyQty==="max")return maxAffordable(base,scale,lvl,state.slime,cap||250);
+ return Math.min(state.buyQty,cap||250);
+}
+function buyQtySuffix(){return state.buyQty==="max"?"(MAX)":"(x"+state.buyQty+")";}
+function setBuyQty(q){state.buyQty=q;save();showUpgrades();}
+function foodCost(type){
+ if(type==="potency")return upgradeCost(currentFood().potBase,2.7,state.foodUp.potency);
+ return upgradeCost(currentFood().durBase,3.1,state.foodUp.duration);
+}
+
+function buyUpgrade(type){
+ const u=state.upgrades;
+ let base=0,scale=1,cap=Infinity;
+ if(type==="rich"){base=2500;scale=1.35;}
+ if(type==="slimy"){base=4000;scale=1.5;}
+ if(type==="warm"){base=1200;scale=1.30;}
+ if(type==="calcium"){base=2500000;scale=5;cap=8;}
+ if(!base)return;
+ const lvl=u[type];
+ if(lvl>=cap){showToast("Already maxed.");return;}
+ const n=Math.min(buyQtyCount(base,scale,lvl,cap-lvl),cap-lvl);
+ if(n<=0){showToast("Not enough slime.");return;}
+ const cost=bulkCost(base,scale,lvl,n);
+ if(cost>=MAX_GAME_NUMBER||state.slime<cost){showToast(cost>=MAX_GAME_NUMBER?"This upgrade has reached the numerical limit.":"Not enough slime.");return}
+ state.slime-=cost;
+ u[type]+=n;
+ state.totalUpgrades+=n;
+ sfxPop();
+ checkAchievements();
+ showUpgrades();
+}
+
+function buyFoodUpgrade(type){
+ const lvl=state.foodUp[type]||0;
+ if(lvl>=5)return;
+ const base=type==="potency"?currentFood().potBase:currentFood().durBase;
+ const scale=type==="potency"?2.7:3.1;
+ const n=Math.min(buyQtyCount(base,scale,lvl,5-lvl),5-lvl);
+ if(n<=0){showToast("Not enough slime.");return}
+ const cost=bulkCost(base,scale,lvl,n);
+ if(state.slime<cost){showToast("Not enough slime.");return}
+ state.slime-=cost; state.foodUp[type]=lvl+n; state.totalUpgrades+=n; sfxPop(); checkAchievements(); showUpgrades();
+}
+
+function unlockNextFood(){
+ if(state.foodTier>=foods.length-1)return;
+ const next=foods[state.foodTier+1];
+ if(state.slime<next.unlock){showToast("Not enough slime.");return}
+ state.slime-=next.unlock;
+ state.foodTier++;
+ state.foodUp={potency:0,duration:0};
+ checkAchievements();
+ showToast(next.name+" unlocked.");
+ sfxPop();
+ showUpgrades();
+ updateUI();
+}
+
+
+function clearLivingRun(){
+ state.realPop=2;
+ state.slime=0;
+ // lifetime counters stay intact across species resets.
+ state.upgrades={rich:0,slimy:0,warm:0,calcium:0};
+ state.foodTier=0;
+ state.foodUp={potency:0,duration:0};
+ state.eggProgress=0;
+ feedCooldown=0;
+ feedBtn.disabled=false;
+ feedTxt.textContent=currentFood().name.toUpperCase();
+ activeFood=null;
+ snailLayer.innerHTML="";
+ foodLayer.innerHTML="";
+ eggLayer.innerHTML="";
+ snails=[];
+ syncVisible();
+ updateUI();
+}
+
+function unlockSpecies(id){
+ const s=speciesById(id);if(!s||hasSpecies(id))return;
+ const idx=SPECIES.indexOf(s);
+ if(idx>0&&!hasSpecies(SPECIES[idx-1].id)){showToast("Unlock "+SPECIES[idx-1].name+" first.");return}
+ if(state.slime<s.cost){showToast("Not enough slime.");return}
+ state.slime-=s.cost;
+ state.species[id]=true;
+ state.slimeBonus=Math.max(state.slimeBonus||1,s.bonus);
+ state.condition=clamp(Math.max(state.condition||0,25+idx*5),0,70);
+ checkAchievements();
+ clearLivingRun();
+ save();
+ showToast(s.name+" unlocked. "+s.flavor);
+ sfxPop();
+ showUpgrades();
+}
+
+const ACHIEVEMENTS=[
+ {id:"pop1",cat:"Population",name:"A Small Problem",req:"Reach 1M snails",flavor:"It already feels like too many.",check:()=>state.highestPop>=1e6},
+ {id:"pop2",cat:"Population",name:"Wet Arithmetic",req:"Reach 10M snails",flavor:"The numbers start multiplying faster than your concern.",check:()=>state.highestPop>=1e7},
+ {id:"pop3",cat:"Population",name:"The Glass Moves",req:"Reach 100M snails",flavor:"You could have stopped here.",check:()=>state.highestPop>=1e8},
+ {id:"pop4",cat:"Population",name:"Carpeted",req:"Reach 1B snails",flavor:"The substrate disappears first.",check:()=>state.highestPop>=1e9},
+ {id:"pop5",cat:"Population",name:"Breathing Colony",req:"Reach 10B snails",flavor:"The tank feels warm now.",check:()=>state.highestPop>=1e10},
+ {id:"pop6",cat:"Population",name:"Bad Decision Habitat",req:"Reach 100B snails",flavor:"Every surface develops intent.",check:()=>state.highestPop>=1e11},
+ {id:"pop7",cat:"Population",name:"Overflowing",req:"Reach 1T snails",flavor:"The colony no longer respects boundaries.",check:()=>state.highestPop>=1e12},
+ {id:"pop8",cat:"Population",name:"Biomass",req:"Reach 10T snails",flavor:"Individuality was a temporary condition.",check:()=>state.highestPop>=1e13},
+ {id:"pop9",cat:"Population",name:"Compression Artifact",req:"Reach 100T snails",flavor:"The colony renders as a texture now.",check:()=>state.highestPop>=1e14},
+ {id:"pop10",cat:"Population",name:"The Creep",req:"Reach 1Qa snails",flavor:"There is no tank anymore. Only snail.",check:()=>state.highestPop>=1e15},
+ {id:"slime1",cat:"Slime",name:"Sticky Fingers",req:"Earn 10M slime",flavor:"Progress leaves residue.",check:()=>state.totalSlimeEarned>=1e7},
+ {id:"slime2",cat:"Slime",name:"Glass Coated",req:"Earn 100M slime",flavor:"The colony thanks you by ruining visibility.",check:()=>state.totalSlimeEarned>=1e8},
+ {id:"slime3",cat:"Slime",name:"Industrial Secretion",req:"Earn 1B slime",flavor:"This probably violates something.",check:()=>state.totalSlimeEarned>=1e9},
+ {id:"slime4",cat:"Slime",name:"Biofilm Economy",req:"Earn 10B slime",flavor:"Money would be less disgusting.",check:()=>state.totalSlimeEarned>=1e10},
+ {id:"slime5",cat:"Slime",name:"Impossible Moisture",req:"Earn 100B slime",flavor:"The room smells different.",check:()=>state.totalSlimeEarned>=1e11},
+ {id:"slime6",cat:"Slime",name:"Reservoir",req:"Earn 1T slime",flavor:"The tank develops weather.",check:()=>state.totalSlimeEarned>=1e12},
+ {id:"slime7",cat:"Slime",name:"Viscous Empire",req:"Earn 10T slime",flavor:"You built this instead of resting.",check:()=>state.totalSlimeEarned>=1e13},
+ {id:"slime8",cat:"Slime",name:"Blackwater Market",req:"Earn 100T slime",flavor:"The colony could purchase governments.",check:()=>state.totalSlimeEarned>=1e14},
+ {id:"slime9",cat:"Slime",name:"The Reserve Below",req:"Earn 1Qa slime",flavor:"The substrate remembers every feeding.",check:()=>state.totalSlimeEarned>=1e15},
+ {id:"slime10",cat:"Slime",name:"Liquidity Event",req:"Earn 10Qa slime",flavor:"Economics failed long before the glass did.",check:()=>state.totalSlimeEarned>=1e16},
+ {id:"feed1",cat:"Feeding",name:"Dinner Bell",req:"Feed once",flavor:"They noticed immediately.",check:()=>state.totalFeeds>=1},
+ {id:"feed2",cat:"Feeding",name:"Routine",req:"Feed 25 times",flavor:"You have become part of the ecosystem.",check:()=>state.totalFeeds>=25},
+ {id:"feed3",cat:"Feeding",name:"Caretaker",req:"Feed 100 times",flavor:"The colony expects consistency.",check:()=>state.totalFeeds>=100},
+ {id:"feed4",cat:"Feeding",name:"Green Disc",req:"Unlock wafers",flavor:"The water darkens around it.",check:()=>state.foodTier>=5},
+ {id:"feed5",cat:"Feeding",name:"Blood Price",req:"Unlock bloodworms",flavor:"Protein changes behavior.",check:()=>state.foodTier>=7},
+ {id:"feed6",cat:"Feeding",name:"Spiritual Feeding",req:"Unlock souls",flavor:"Some mechanics should remain theoretical.",check:()=>state.foodTier>=11},
+ {id:"up1",cat:"Upgrades",name:"Warmer Waters",req:"Buy 100 Warm Water upgrades",flavor:"The colony no longer experiences winter.",check:()=>state.upgrades.warm>=100},
+ {id:"up2",cat:"Upgrades",name:"Rich Beyond Reason",req:"Buy 100 Rich Substrate upgrades",flavor:"The floor itself becomes fertile.",check:()=>state.upgrades.rich>=100},
+ {id:"up3",cat:"Upgrades",name:"Permanent Residue",req:"Buy 100 Slimy Glass upgrades",flavor:"Cleaning is now hypothetical.",check:()=>state.upgrades.slimy>=100},
+ {id:"up4",cat:"Upgrades",name:"Bone Yard",req:"Max Calcium",flavor:"The shells harden faster than your resolve.",check:()=>state.upgrades.calcium>=8},
+ {id:"up5",cat:"Upgrades",name:"Optimization Spiral",req:"Buy 500 total upgrades",flavor:"Every number feeds another number.",check:()=>state.totalUpgrades>=500},
+ {id:"up6",cat:"Upgrades",name:"Industrialized",req:"Buy 2,500 total upgrades",flavor:"The colony becomes infrastructure.",check:()=>state.totalUpgrades>=2500},
+ {id:"sp1",cat:"Species",name:"Spiral",req:"Unlock Red Ramshorns",flavor:"The colony becomes decorative.",check:()=>hasSpecies("ramshorn")},
+ {id:"sp2",cat:"Species",name:"Gold Shells",req:"Unlock Golden Mystery Snails",flavor:"Luxury arrives after collapse.",check:()=>hasSpecies("mysteryGold")},
+ {id:"sp3",cat:"Species",name:"Lightning",req:"Unlock Zebra Nerites",flavor:"The glass gets a janitor with style.",check:()=>hasSpecies("neriteZebra")},
+ {id:"sp4",cat:"Species",name:"The Hunter",req:"Unlock Assassin Snails",flavor:"Something sharp enters the substrate.",check:()=>hasSpecies("assassin")},
+ {id:"sp5",cat:"Species",name:"Full Collection",req:"Unlock all 10 species",flavor:"Every shell in the book.",check:()=>unlockedSpecies().length>=10},
+ {id:"water1",cat:"Water",name:"Cloudy",req:"Reach 100B snails",flavor:"Visibility becomes optional.",check:()=>state.highestPop>=1e11},
+ {id:"water2",cat:"Water",name:"Murky",req:"Reach 100T snails",flavor:"The water absorbs light.",check:()=>state.highestPop>=1e14},
+ {id:"water3",cat:"Water",name:"Pea Soup",req:"Reach 100Qa snails",flavor:"The colony lives by faith alone.",check:()=>state.highestPop>=1e17},
+ {id:"meta1",cat:"Collapse",name:"Glass Failure",req:"Collapse a tank",flavor:"Containment was always temporary.",check:()=>state.collapses>=1},
+ {id:"meta2",cat:"Collapse",name:"Repeat Offender",req:"Collapse 4 tanks",flavor:"At this point the warranty is meaningless.",check:()=>state.collapses>=4},
+ {id:"mut1",cat:"Mutation",name:"Wrong On Purpose",req:"Buy a mutation",flavor:"Selective breeding has left the building.",check:()=>Object.values(state.mutations||{}).reduce((a,b)=>a+b,0)>=1},
+ {id:"mut2",cat:"Mutation",name:"Colony Intelligence",req:"Evolve Colony Mind",flavor:"It has begun making eye contact.",check:()=>state.mutations?.mind>=1},
+ {id:"tank1",cat:"Tanks",name:"Retail Abandonment",req:"Unlock Abandoned Store Tank",flavor:"The lease ended. The snails did not.",check:()=>!!state.unlockedTanks?.abandoned},
+ {id:"time1",cat:"Time",name:"Containment Breach",req:"Play for 3 hours",flavor:"You kept watching.",check:()=>Date.now()-(state.createdAt||Date.now())>=10800000}
+];
+let achQueue=[],achShowing=false;
+function showAchievementPopup(a){
+ achQueue.push(a);
+ sfxPop();
+ if(achShowing)return;
+ nextAchievementPopup();
+}
+function nextAchievementPopup(){
+ const a=achQueue.shift();
+ if(!a){achShowing=false;return;}
+ achShowing=true;
+ const box=$("achPopup");
+ box.innerHTML=`<div class="achHead">ACHIEVEMENT</div><div class="achName">${a.name}</div><div class="achFlavor">“${a.flavor}”</div>`;
+ box.classList.add("show");
+ setTimeout(()=>box.classList.remove("show"),2600);
+ setTimeout(nextAchievementPopup,3300);
+}
+function checkAchievements(){
+ if(!state.achievements)state.achievements={};
+ for(const a of ACHIEVEMENTS){
+  if(!state.achievements[a.id] && a.check()){
+   state.achievements[a.id]=Date.now();
+   showAchievementPopup(a);
+  }
+ }
+}
+function achievementListHTML(){
+ let html="";
+ let last="";
+ for(const a of ACHIEVEMENTS){
+  if(a.cat!==last){last=a.cat;html+=`<div class="sectionTitle">${a.cat.toUpperCase()}</div>`;}
+  const unlocked=!!state.achievements?.[a.id];
+  html+=`<div class="achRow ${unlocked?'':'locked'}"><b>${unlocked?'✓ ':'○ '}${a.name}</b><div class="achReq">${a.req}</div><div class="flavor">“${a.flavor}”</div></div>`;
+ }
+ return html;
+}
+
+function showAchievements(){
+ $("panelTitle").textContent="ACHIEVEMENTS";
+ modal.classList.add("show");
+ const unlocked=Object.keys(state.achievements||{}).length;
+ content.innerHTML=`
+ <div class="statGrid">
+  <div class="statCard"><b>UNLOCKED</b><span>${unlocked}/${ACHIEVEMENTS.length}</span></div>
+  <div class="statCard"><b>SLIME / SEC</b><span>${fmt(slimePerSecond())}</span></div>
+  <div class="statCard"><b>GROWTH / SEC</b><span>${fmt(state.realPop*breedingRate())}</span></div>
+  <div class="statCard"><b>HIGHEST POP</b><span>${fmt(state.highestPop||state.realPop)}</span></div>
+ </div>
+ ${achievementListHTML()}`;
+}
+
+function showStats(){
+ $("panelTitle").textContent="STATS";
+ modal.classList.add("show");
+ const runtime=Date.now()-(state.createdAt||Date.now());
+ const h=Math.floor(runtime/3600000),m=Math.floor((runtime%3600000)/60000);
+ const unlocked=Object.keys(state.achievements||{}).length;
+ content.innerHTML=`
+ <div class="statGrid">
+  <div class="statCard"><b>POPULATION</b><span>${fmt(state.realPop)}</span></div>
+  <div class="statCard"><b>SLIME</b><span>${fmt(state.slime)}</span></div>
+  <div class="statCard"><b>SLIME / SEC</b><span>${fmt(slimePerSecond())}</span></div>
+  <div class="statCard"><b>GROWTH / SEC</b><span>${fmt(state.realPop*breedingRate())}</span></div>
+  <div class="statCard"><b>HIGHEST POP</b><span>${fmt(state.highestPop||state.realPop)}</span></div>
+  <div class="statCard"><b>TOTAL SLIME</b><span>${fmt(state.totalSlimeEarned||0)}</span></div>
+  <div class="statCard"><b>SPECIES</b><span>${unlockedSpecies().length}/10</span></div>
+  <div class="statCard"><b>ACHIEVEMENTS</b><span>${unlocked}/${ACHIEVEMENTS.length}</span></div>
+ </div>
+ <div class="statLine"><b>Exact Population:</b> ${fullFmt(state.realPop)}</div>
+ <div class="statLine"><b>Exact Slime:</b> ${fullFmt(state.slime)}</div>
+ <div class="statLine"><b>Current Food:</b> ${currentFood().name} • +${Math.round(foodPotency()*100)}% reproduction • ${(foodDuration()/1000).toFixed(1)}s</div>
+ <div class="statLine"><b>Run Time:</b> ${h}h ${m}m</div>
+ <div class="statLine"><b>Feeds:</b> ${state.totalFeeds} • <b>Total Upgrades:</b> ${fmt(state.totalUpgrades||0)}</div>
+ <div class="statLine"><b>Species:</b> ${SPECIES.map(s=>(hasSpecies(s.id)?'✓ ':'○ ')+s.name).join(' • ')}</div>
+ <div class="statLine"><b>Build:</b> Overhaul v17 • Eli's Nov 27 direction</div>
+ <div class="statLine"><b>Save:</b> ${saveWorks?'Autosaves on this device.':'Saving is blocked in this browser/embed — progress lasts for this session only.'}</div>
+ ${achievementListHTML()}`;
+}
+
+function showUpgrades(){
+ $("panelTitle").textContent="UPGRADES";
+ modal.classList.add("show");
+ const u=state.upgrades, f=currentFood(), next=foods[state.foodTier+1];
+
+ content.innerHTML=`
+ <div class="sectionTitle">TANK UPGRADES</div>
+ <div class="choiceRow">
+ <button class="buyBtn ${state.buyQty===1?'selected':''}" onclick="setBuyQty(1)">x1</button>
+ <button class="buyBtn ${state.buyQty===10?'selected':''}" onclick="setBuyQty(10)">x10</button>
+ <button class="buyBtn ${state.buyQty===100?'selected':''}" onclick="setBuyQty(100)">x100</button>
+ <button class="buyBtn ${state.buyQty==='max'?'selected':''}" onclick="setBuyQty('max')">MAX</button>
+ </div>
+
+ <div class="statLine"><b>RICH SUBSTRATE</b><br>
+ Lv ${u.rich} • Cost: ${fmt(bulkCost(2500,1.35,u.rich,buyQtyCount(2500,1.35,u.rich)))} ${buyQtySuffix()}<br>
+ <div class="effect">Effect: More reproduction over time. Current: +${Math.round(u.rich*12)}% breeding rate.</div>
+ <div class="flavor">"The glass smells like rain now."</div>
+ <button class="buyBtn" onclick="buyUpgrade('rich')">BUY</button></div>
+
+ <div class="statLine"><b>SLIMY GLASS</b><br>
+ Lv ${u.slimy} • Cost: ${fmt(bulkCost(4000,1.5,u.slimy,buyQtyCount(4000,1.5,u.slimy)))} ${buyQtySuffix()}<br>
+ <div class="effect">Effect: More slime from every snail. Current: +${Math.round(u.slimy*15)}% slime production.</div>
+ <div class="flavor">"The colony leaves more behind than before."</div>
+ <button class="buyBtn" onclick="buyUpgrade('slimy')">BUY</button></div>
+
+ <div class="statLine"><b>WARM WATER</b><br>
+ Lv ${u.warm} • Cost: ${fmt(bulkCost(1200,1.30,u.warm,buyQtyCount(1200,1.30,u.warm)))} ${buyQtySuffix()}<br>
+ <div class="effect">Effect: Warmer water speeds movement, breeding, and feeding recovery. Current: +${Math.round(u.warm*6)}% movement.</div>
+ <div class="flavor">"The tank no longer cools at night."</div>
+ <button class="buyBtn" onclick="buyUpgrade('warm')">BUY</button></div>
+
+ <div class="statLine"><b>CALCIUM</b><br>
+ Lv ${u.calcium}/8 • Cost: ${u.calcium>=8?'<span class="maxed">MAX</span>':fmt(bulkCost(2500000,5,u.calcium,buyQtyCount(2500000,5,u.calcium,8-u.calcium)))+' '+buyQtySuffix()}<br>
+ <div class="effect">Effect: More direct reproduction. Current: +${Math.round(u.calcium*8)}% reproduction rate.</div>
+ <div class="flavor">"The shells arrive sooner now."</div>
+ <button class="buyBtn" ${u.calcium>=8?'disabled':''} onclick="buyUpgrade('calcium')">BUY</button></div>
+
+
+ ${speciesUnlockHTML()}
+
+ <div class="sectionTitle">FOOD</div>
+
+ <div class="statLine"><b>CURRENT FOOD: ${f.name.toUpperCase()}</b><br>
+ <div class="effect">Feed boost: +${Math.round(foodPotency()*100)}% reproduction while active. Duration: ${(foodDuration()/1000).toFixed(1)}s.</div>
+ <div class="flavor">"${f.flavor}"</div></div>
+
+ <div class="statLine"><b>FOOD POTENCY</b><br>
+ Lv ${state.foodUp.potency}/5 • Cost: ${state.foodUp.potency>=5?'<span class="maxed">MAX</span>':fmt(bulkCost(currentFood().potBase,2.7,state.foodUp.potency,buyQtyCount(currentFood().potBase,2.7,state.foodUp.potency,5-state.foodUp.potency)))+' '+buyQtySuffix()}<br>
+ <div class="effect">Effect: Current food increases reproduction more.</div>
+ <button class="buyBtn" ${state.foodUp.potency>=5?'disabled':''} onclick="buyFoodUpgrade('potency')">BUY</button></div>
+
+ <div class="statLine"><b>FOOD DURATION</b><br>
+ Lv ${state.foodUp.duration}/5 • Cost: ${state.foodUp.duration>=5?'<span class="maxed">MAX</span>':fmt(bulkCost(currentFood().durBase,3.1,state.foodUp.duration,buyQtyCount(currentFood().durBase,3.1,state.foodUp.duration,5-state.foodUp.duration)))+' '+buyQtySuffix()}<br>
+ <div class="effect">Effect: Current food stays active longer.</div>
+ <button class="buyBtn" ${state.foodUp.duration>=5?'disabled':''} onclick="buyFoodUpgrade('duration')">BUY</button></div>
+
+ <div class="statLine"><b>NEXT FOOD</b><br>
+ ${next?`${next.name.toUpperCase()} • Unlock Cost: ${fmt(next.unlock)}<br><div class="flavor">"${next.flavor}"</div><button class="buyBtn" onclick="unlockNextFood()">UNLOCK</button>`:'<span class="maxed">All food tiers unlocked.</span>'}
+ </div>
+
+ <div class="sectionTitle">CARE MODE</div>
+ <div class="statLine"><b>WATER QUALITY: ${waterQuality()}% (${waterLabel().toUpperCase()})</b><br>
+ <div class="effect">Clean water breeds fastest (+20%) but yields a little less slime. Murky water pays +30% slime. Toxic water pays +60% slime and boosts mutations, but breeding slows. Cleaning improves quality; Neglect, feeding, and a growing colony make it worse. Mutations require Golden Mystery Snails and Toxic water (Quality 30% or lower).</div>
+ <div class="choiceRow">
+ <button class="buyBtn ${state.careMode==='clean'?'selected':''}" onclick="setCareMode('clean')">CLEAN</button>
+ <button class="buyBtn ${state.careMode==='balanced'?'selected':''}" onclick="setCareMode('balanced')">BALANCED</button>
+ <button class="buyBtn ${state.careMode==='neglect'?'selected':''}" onclick="setCareMode('neglect')">NEGLECT</button>
+ </div>
+ <div class="flavor">Neglect raises tank condition over time. Feeding, population pressure, and some events can also make the water more toxic.</div></div>
+
+ <div class="sectionTitle">MUTATIONS</div>
+ ${mutationHTML()}
+
+ <div class="sectionTitle">TANK COLLAPSE</div>
+ <div class="statLine"><b>${hasSpecies("mysteryGold")?'COLONY PRESSURE':'LOCKED UNTIL GOLDEN MYSTERY SNAILS'}</b><br>
+ <div class="effect">Current population: ${fmt(state.realPop)} / 1Qa • Reward: ${collapseReward()} Biomass</div>
+ <div class="flavor">Collapse resets the living run, food, ordinary upgrades, condition, and care mode. Species, mutations, evolution, achievements, lifetime totals, Biomass, and unlocked tanks remain.</div>
+ <button class="buyBtn" ${!hasSpecies("mysteryGold")||state.realPop<1e15?'disabled':''} onclick="collapseTank()">COLLAPSE TANK +${collapseReward()} BIOMASS</button></div>
+
+ <div class="sectionTitle">EVOLUTION • ${fmt(state.biomass||0)} BIOMASS</div>
+ ${evolutionHTML()}
+
+ <div class="sectionTitle">TANKS • ${state.collapses||0} COLLAPSES</div>
+ ${tankHTML()}
+ `;
+}
+
+
+function setCareMode(mode){if(!["clean","balanced","neglect"].includes(mode))return;state.careMode=mode;showToast(mode==="neglect"?"You stop pretending to clean.":mode==="clean"?"Maintenance begins.":"The tank is left mostly alone.");save();showUpgrades();updateUI()}
+function mutationHTML(){
+ if(!hasSpecies("mysteryGold"))return '<div class="statLine"><span class="maxed">Locked until Golden Mystery Snails.</span><div class="flavor">"First the colony must become respectable. Then it can become wrong."</div></div>';
+ return Object.entries(MUTATIONS).map(([id,m])=>{const l=state.mutations[id]||0,c=mutationCost(id),max=l>=m.max;return `<div class="statLine"><b>${m.name.toUpperCase()}</b> • Lv ${l}/${m.max}<br><div class="effect">${m.desc}</div><div class="flavor">Requires Toxic water (Quality 30% or lower) • ${max?'MAX':fmt(c)+' slime'}</div><button class="buyBtn" ${max||state.condition<70?'disabled':''} onclick="buyMutation('${id}')">MUTATE</button></div>`}).join('');
+}
+function buyMutation(id){
+ const m=MUTATIONS[id],l=state.mutations[id]||0;if(!m||l>=m.max)return;
+ if(state.condition<70){showToast("The water is not toxic enough.");return}
+ const c=mutationCost(id);if(state.slime<c){showToast("Not enough slime.");return}
+ state.slime-=c;state.mutations[id]=l+1;state.condition=clamp(state.condition+4,0,100);checkAchievements();showToast(m.name+" expressed.");sfxPop();save();showUpgrades();updateUI();
+}
+function evolutionHTML(){
+ return Object.entries(EVOS).map(([id,e])=>{const l=state.evolution[id]||0,c=evoCost(id);return `<div class="statLine"><b>${e.name.toUpperCase()}</b> • Lv ${l}<br><div class="effect">${e.desc}</div><div class="flavor">Cost: ${c} Biomass</div><button class="buyBtn" ${(state.biomass||0)<c?'disabled':''} onclick="buyEvolution('${id}')">EVOLVE</button></div>`}).join('');
+}
+function buyEvolution(id){if(!EVOS[id])return;const c=evoCost(id);if(c>=MAX_GAME_NUMBER||(state.biomass||0)<c)return;state.biomass-=c;state.evolution[id]=(state.evolution[id]||0)+1;showToast(EVOS[id].name+" evolved.");sfxPop();save();showUpgrades();updateUI()}
+function unlockTankRewards(){
+ if(state.collapses>=1)state.unlockedTanks.blackwater=true;
+ if(state.collapses>=2)state.unlockedTanks.breeder=true;
+ if(state.collapses>=4)state.unlockedTanks.abandoned=true;
+}
+function tankHTML(){unlockTankRewards();return Object.entries(TANKS).map(([id,x])=>{const unlocked=!!state.unlockedTanks[id],active=state.tankType===id;return `<div class="statLine"><b>${x.name.toUpperCase()}</b>${active?' • <span class="maxed">ACTIVE</span>':''}<br><div class="effect">${x.desc}</div><div class="flavor">${unlocked?'Unlocked':id==='blackwater'?'Collapse once':id==='breeder'?'Collapse twice':'Collapse four times'}</div><button class="buyBtn" ${!unlocked||active?'disabled':''} onclick="selectTank('${id}')">USE TANK</button></div>`}).join('')}
+function selectTank(id){if(!TANKS[id]||!state.unlockedTanks[id])return;state.tankType=id;checkAchievements();showToast(TANKS[id].name+" selected.");sfxPop();save();showUpgrades();updateUI()}
+function collapseTank(){
+ if(!hasSpecies("mysteryGold")||state.realPop<1e15){showToast("The colony is not ready to collapse.");return}
+ const gain=collapseReward();
+ if(!confirm("Collapse this tank for "+gain+" Biomass?\n\nThis resets the current population, slime, food, ordinary upgrades, condition, and care mode. Permanent progression is preserved."))return;
+ state.biomass=(state.biomass||0)+gain;state.totalBiomass=(state.totalBiomass||0)+gain;state.collapses=(state.collapses||0)+1;
+ unlockTankRewards();
+ const carry=Math.floor((state.evolution.retention||0)*250000);
+ clearLivingRun();state.slime=carry;state.condition=20;state.careMode="balanced";
+ checkAchievements();showToast("Tank collapsed. +"+gain+" Biomass.");sfxGurgle();save();showUpgrades();updateUI();
+}
+function triggerEvent(){
+ if(!hasSpecies("ramshorn"))return;
+ const events=[
+  {name:"ALGAE BLOOM",text:"The glass greens overnight.",a:"HARVEST",b:"SCRUB",af:()=>{state.slime+=slimePerSecond()*90;state.condition=clamp(state.condition+14,0,100)},bf:()=>{state.condition=clamp(state.condition-18,0,100)}},
+  {name:"EGG BOOM",text:"Every surface is suddenly dotted with clutches.",a:"LET THEM HATCH",b:"REMOVE SOME",af:()=>{state.realPop*=1.18;state.condition=clamp(state.condition+8,0,100)},bf:()=>{state.slime+=slimePerSecond()*45;state.condition=clamp(state.condition-5,0,100)}},
+  {name:"FILTER FAILURE",text:"The water goes still. The colony does not.",a:"IGNORE IT",b:"REPAIR",af:()=>{state.condition=clamp(state.condition+20,0,100);state.slime+=slimePerSecond()*60},bf:()=>{state.slime=Math.max(0,state.slime-slimePerSecond()*25);state.condition=clamp(state.condition-12,0,100)}},
+  {name:"MYSTERY ORGANISM",text:"Something translucent moves beneath the substrate.",a:"KEEP IT",b:"REMOVE IT",af:()=>{state.condition=clamp(state.condition+12,0,100);state.eggProgress+=Math.max(10,state.realPop*.05)},bf:()=>{state.slime+=slimePerSecond()*75}}
+ ];
+ const ev=events[Math.floor(Math.random()*events.length)];state.eventSeen=(state.eventSeen||0)+1;
+ $("panelTitle").textContent=ev.name;modal.classList.add("show");
+ content.innerHTML=`<div class="statLine"><b>${ev.text}</b><div class="flavor">"The tank has developed a situation."</div><div class="choiceRow"><button class="buyBtn" id="eventA">${ev.a}</button><button class="buyBtn" id="eventB">${ev.b}</button></div></div>`;
+ $("eventA").onclick=()=>{ev.af();modal.classList.remove("show");showToast(ev.a+".");save()};
+ $("eventB").onclick=()=>{ev.bf();modal.classList.remove("show");showToast(ev.b+".");save()};
+}
+function applyOfflineProgress(){
+ const now=Date.now(),elapsed=Math.min(8*3600,Math.max(0,(now-(state.lastSave||now))/1000));
+ if(elapsed<30)return;
+ const eff=Math.min(1,.35+(state.mutations.dormant||0)*.15+(state.evolution.offline||0)*.20);
+ const startPop=state.realPop;
+ const r=breedingRate()*eff;
+ const growth=Math.exp(Math.min(24,r*elapsed));
+ state.realPop=Math.max(state.realPop,safeMultiply(state.realPop,growth));
+ const avg=(startPop+state.realPop)/2;
+ const slimeRatePerSnail=slimePerSecond()/Math.max(1,state.realPop);
+ const gain=safeMultiply(avg,slimeRatePerSnail,elapsed,eff);
+ state.slime=safeAdd(state.slime,gain);state.totalSlimeEarned=safeAdd(state.totalSlimeEarned,gain);state.highestPop=Math.max(state.highestPop,state.realPop);
+ state.condition=clamp((state.condition||20)+elapsed/3600*2.5,0,100);
+ setTimeout(()=>showToast("Away "+Math.floor(elapsed/3600)+"h "+Math.floor((elapsed%3600)/60)+"m • +"+fmt(gain)+" slime"),500);
+}
+
+function hardReset(){
+ try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+ location.reload();
+}
+
+/* ===== Audio (added in polish): generated aquatic ambience + SFX =====
+ Music = "Comfortable Mystery 4" by Kevin MacLeod (CC BY 3.0), distorted
+ (slowed 15%, low-passed, echoed), delivered as base64 chunks and played
+ as a looped <audio> element. Bubble ambience still runs underneath on
+ the same music toggle. SFX = interaction sounds. Both have their own
+ mute toggle. */
+let AC=null,musicGain=null,sfxGain=null,ambienceOn=false;
+function initAudio(){
+ try{
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  AC=new Ctx();
+  musicGain=AC.createGain();musicGain.gain.value=state.audio.music?0.05:0;musicGain.connect(AC.destination);
+  sfxGain=AC.createGain();sfxGain.gain.value=state.audio.sfx?0.5:0;sfxGain.connect(AC.destination);
+  ensureMusic();loadMusic();startMusic();
+ }catch(e){}
+}
+function startAmbience(){
+ if(!AC||ambienceOn)return;
+ try{
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5;}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=320;lp.Q.value=0.6;
+  const lfo=AC.createOscillator();lfo.frequency.value=0.07;const lfoG=AC.createGain();lfoG.gain.value=120;
+  lfo.connect(lfoG);lfoG.connect(lp.frequency);lfo.start();
+  src.connect(lp);lp.connect(musicGain);src.start();
+  ambienceOn=true;scheduleBubble();
+ }catch(e){}
+}
+function scheduleBubble(){
+ if(!AC||!ambienceOn)return;
+ setTimeout(()=>{if(AC&&ambienceOn&&state.audio.music)playBubble();scheduleBubble();},1800+Math.random()*4200);
+}
+function playBubble(){
+ try{
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type="sine";const f=280+Math.random()*420;
+  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.8,t+0.09);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+  o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+0.14);
+ }catch(e){}
+}
+function sfxTone(type,f0,f1,dur,vol){
+ if(!AC||!state.audio.sfx)return;
+ try{
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+0.02);
+ }catch(e){}
+}
+function sfxPlip(){sfxTone("sine",520,170,0.13,0.4);}
+function sfxPop(){sfxTone("triangle",880,620,0.07,0.22);}
+function sfxGurgle(){sfxTone("sine",130,55,0.5,0.3);}
+/* MUSIC — "Comfortable Mystery 4" by Kevin MacLeod (CC BY 3.0), distorted:
+   slowed 15% (darker pitch), low-pass 1100Hz (underwater), light echo.
+   MP3 is base64, split into 3 text chunks (creep-music.b64.00.txt .. .02.txt)
+   because the VM cannot POST a raw MP3. Fetched on first tap; if the fetch
+   fails, the game just keeps the bubble ambience. */
+let musicEl=null,musicStarted=false,musicSrc=null;
+const MUSIC_CHUNKS=3;
+function loadMusic(){musicSrc="creep-swamp-ambience-dec27f.mp3";if(musicEl)musicEl.src=musicSrc;syncMusic();}
+function ensureMusic(){if(musicEl)return musicEl;musicEl=document.getElementById("lagoonAudio")||new Audio();musicEl.loop=true;musicEl.volume=0.75;musicEl.preload="auto";if(musicSrc)musicEl.src=musicSrc;return musicEl;}
+function syncMusic(){if(!musicEl)return;if(!state.audio.music){musicEl.pause();}else if(musicStarted&&musicSrc){musicEl.play().catch(()=>{});}}
+function startMusic(){if(musicStarted)return;musicStarted=true;syncMusic();}
+function applyAudioPrefs(){if(!AC)return;try{if(musicGain)musicGain.gain.value=state.audio.music?0.05:0;if(sfxGain)sfxGain.gain.value=state.audio.sfx?0.5:0;}catch(e){}try{syncMusic();}catch(e){}}
+function refreshAudioUI(){
+ const mt=$("musicToggle"),st=$("sfxToggle"),sl=$("muteSlash");
+ if(mt)mt.textContent=state.audio.music?"ON":"OFF";
+ if(st)st.textContent=state.audio.sfx?"ON":"OFF";
+ if(sl)sl.style.display=(state.audio.music||state.audio.sfx)?"none":"";
+}
+
+/* ===== Onboarding coach prompts (first minute, contextual) ===== */
+const COACH=[
+ "Tap FEED to drop food — snails breed faster while they eat.",
+ "Your colony grows on its own. Watch the population climb.",
+ "Water Quality matters — tap it to see how it helps or hurts the colony.",
+ "Open UPGRADES — your first one is cheap, and Warm Water is a good start.",
+ "Upgrades and better food expand production. Keep growing."
+];
+let waterTipSeen=false,coachShownStep=-1;
+function coachElapsed(){return state.coachStepAt?(Date.now()-state.coachStepAt)/1000:0;}
+function coachTick(){
+ const el=$("coach");if(!el)return;
+ if(state.onboarded||!$("titleScreen").classList.contains("hide")||modal.classList.contains("show")){el.classList.remove("show");return;}
+ if(!state.coachStepAt)state.coachStepAt=Date.now();
+ let step=state.coachStep||0,adv=false;
+ if(step===0)adv=state.totalFeeds>=1;
+ else if(step===1)adv=state.realPop>=5||coachElapsed()>12;
+ else if(step===2)adv=waterTipSeen||coachElapsed()>15;
+ else if(step===3)adv=state.totalUpgrades>=1;
+ else if(step===4)adv=coachElapsed()>15;
+ if(adv){step++;state.coachStep=step;state.coachStepAt=Date.now();save();}
+ if(step>=COACH.length){state.onboarded=true;save();el.classList.remove("show");return;}
+ if(step!==coachShownStep){$("coachText").textContent=COACH[step];coachShownStep=step;}
+ el.classList.add("show");
+}
+
+$("feed").onclick=dropFood;
+$("upgradesBtn").onclick=showUpgrades;
+$("achievementsBtn").onclick=showAchievements;
+$("topStats").onclick=showStats;
+$("topStats2").onclick=showStats;
+$("topMini").onclick=showStats;
+$("close").onclick=()=>modal.classList.remove("show");
+
+/* Mute button + audio panel, water tooltip, coach dismiss */
+$("muteBtn").onclick=(e)=>{e.stopPropagation();initAudio();$("waterTip").classList.remove("show");$("audioPanel").classList.toggle("show");};
+$("musicToggle").onclick=()=>{state.audio.music=!state.audio.music;applyAudioPrefs();save();refreshAudioUI();};
+$("sfxToggle").onclick=()=>{state.audio.sfx=!state.audio.sfx;applyAudioPrefs();save();refreshAudioUI();};
+$("waterStrip").onclick=(e)=>{e.stopPropagation();$("audioPanel").classList.remove("show");$("waterTip").classList.toggle("show");waterTipSeen=true;};
+$("coachX").onclick=()=>{state.onboarded=true;state.coachStep=COACH.length;save();$("coach").classList.remove("show");};
+document.addEventListener("pointerdown",(e)=>{
+ if(e.target.closest&&!e.target.closest("#audioPanel")&&!e.target.closest("#muteBtn"))$("audioPanel").classList.remove("show");
+ if(e.target.closest&&!e.target.closest("#waterTip")&&!e.target.closest("#waterStrip"))$("waterTip").classList.remove("show");
+},{passive:true});
+document.addEventListener("pointerdown",function(){initAudio();},{once:true});
+
+
+
+/* Hold-to-buy for upgrade buttons. Uses the button action string, not the DOM node,
+   because the upgrades panel redraws itself after every purchase like a needy little stage prop. */
+let holdBuyTimer=null;
+let holdBuyDelay=null;
+let holdBuyAction=null;
+function runHoldAction(){
+ if(!holdBuyAction)return;
+ try{ Function(holdBuyAction)(); }catch(err){ console.log(err); stopHoldBuy(); }
+}
+function stopHoldBuy(){
+ if(holdBuyDelay){clearTimeout(holdBuyDelay);holdBuyDelay=null;}
+ if(holdBuyTimer){clearInterval(holdBuyTimer);holdBuyTimer=null;}
+ holdBuyAction=null;
+}
+document.addEventListener("pointerdown",function(e){
+ const b=e.target.closest(".buyBtn");
+ if(!b || b.disabled)return;
+ const action=b.getAttribute("onclick");
+ if(!action)return;
+ stopHoldBuy();
+ holdBuyAction=action;
+ holdBuyDelay=setTimeout(function(){
+  runHoldAction();
+  holdBuyTimer=setInterval(runHoldAction,110);
+ },260);
+ e.preventDefault();
+},{passive:false});
+document.addEventListener("pointerup",stopHoldBuy,{passive:true});
+document.addEventListener("pointercancel",stopHoldBuy,{passive:true});
+document.addEventListener("pointerleave",stopHoldBuy,{passive:true});
+document.addEventListener("touchend",stopHoldBuy,{passive:true});
+
+
+window.__creep={SPECIES,fmt,fullFmt,murkValue,bulkCost,maxAffordable,get state(){return state}};
+applyOfflineProgress();syncVisible();updateUI();checkAchievements();moveSnails();setInterval(gameTick,260);setInterval(safeSave,5000);
+
+/* ===== Title screen: fresh players see it, returning players skip it ===== */
+let hadSave=false;try{hadSave=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+if(hadSave){state.onboarded=true;$("startBtn").textContent="TAP TO CONTINUE";} /* dec27c: opening screen always visible, never auto-skipped */
+$("startBtn").onclick=()=>{state.titleSeen=true;state.coachStepAt=Date.now();save();$("titleScreen").classList.add("hide");initAudio();};
+$("titleWrap").onclick=()=>{$("titleScreen").classList.remove("hide");};
+refreshAudioUI();
+</script>
+
+</body>
+</html>
