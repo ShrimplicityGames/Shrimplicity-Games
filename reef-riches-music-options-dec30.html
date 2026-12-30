@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Reef Riches — Music Options</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#fff8e7;background:#04121f}
+body{background:linear-gradient(rgba(2,18,32,.55),rgba(2,18,32,.88)),url('reef-music-bg-dec30.jpg') center/cover fixed}
+main{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+h1{margin:0;text-align:center;font-size:42px;letter-spacing:.04em;color:#ffd977;text-shadow:0 3px 18px #000}
+.sub{text-align:center;margin:6px 0 4px;font-size:17px;color:#bfefff}
+.by{text-align:center;margin:0 0 24px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#ffe9ad}
+.card{background:rgba(4,32,52,.82);border:1px solid rgba(255,217,119,.55);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 34px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.num{font-size:13px;letter-spacing:.22em;color:#7fe3ff;text-transform:uppercase}
+h2{margin:4px 0 6px;font-size:27px;color:#ffd977}
+p{margin:0 0 14px;font-size:16px;line-height:1.45;color:#eaf7ff}
+button{width:100%;min-height:56px;border:0;border-radius:999px;font:700 18px Georgia,serif;color:#231600;background:linear-gradient(#ffe9a8,#f4b942);box-shadow:0 5px 0 #9a650e;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #9a650e}
+button.playing{background:linear-gradient(#b8f3ff,#38b6d9);box-shadow:0 5px 0 #176b84;color:#03222e}
+.meta{margin-top:10px;text-align:center;font-size:13px;color:#bfefff}
+.note{text-align:center;font-size:15px;color:#ffe9ad;margin-top:22px;line-height:1.5}
+</style></head><body><main>
+<h1>Reef Riches</h1><p class="sub">Pick the music</p><p class="by">By Shrimplicity Games</p>
+<div id="cards"></div>
+<p class="note">Tap a track to play it on loop. Tap again to stop.<br>Tell Krilliam the number you want in the game.</p>
+</main>
+<audio id="player" loop preload="none"></audio>
+<script>
+const tracks=[
+ {n:1,title:'Velvet Reef Lounge',file:'reef-velvet-lounge-dec30.mp3',desc:'Jazzy casino lounge. Swing ride, walking bass, piano comping and vibraphone melody — high-roller table energy, underwater.',meta:'94 BPM · 41s loop'},
+ {n:2,title:'Abyssal Velvet',file:'reef-abyssal-velvet-dec30.mp3',desc:'Deep underwater ambient lounge. Slow pads, sub bass, sparse piano, distant whale glide and bubbles — calm, expensive, mysterious.',meta:'72 BPM · 40s loop'},
+ {n:3,title:'Pearl Funk Palace',file:'reef-pearl-funk-dec30.mp3',desc:'Funky pearl lounge. Tight drums, syncopated bass, wah-style chops, marimba and horn stabs — the party floor of the casino.',meta:'108 BPM · 36s loop'},
+ {n:4,title:'Golden Trench Overture',file:'reef-golden-trench-dec30.mp3',desc:'Cinematic treasure casino. Strings, harp arpeggios, brass melody and sparkle — jackpot-coming, treasure-vault drama.',meta:'84 BPM · 46s loop'}
+];
+const player=document.getElementById('player'); let current=0;
+const cards=document.getElementById('cards');
+tracks.forEach(t=>{
+ const d=document.createElement('section'); d.className='card';
+ d.innerHTML=`<div class="num">Option ${t.n}</div><h2>${t.title}</h2><p>${t.desc}</p><button data-n="${t.n}">Play option ${t.n}</button><div class="meta">${t.meta}</div>`;
+ cards.appendChild(d);
+});
+function refresh(){document.querySelectorAll('button').forEach(b=>{const on=+b.dataset.n===current&&!player.paused;b.classList.toggle('playing',on);b.textContent=on?`Stop option ${b.dataset.n}`:`Play option ${b.dataset.n}`;});}
+document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+ const t=tracks[+b.dataset.n-1];
+ if(current===t.n&&!player.paused){player.pause();refresh();return;}
+ if(current!==t.n){player.src=t.file;current=t.n;}
+ try{await player.play();}catch(e){}
+ refresh();
+});
+player.onpause=refresh;player.onplay=refresh;
+document.addEventListener('gesturestart',e=>e.preventDefault());
+</script></body></html>
